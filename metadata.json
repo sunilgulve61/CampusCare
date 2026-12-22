@@ -1,0 +1,6 @@
+{
+  "name": "CampusCare",
+  "description": "Smart College Problem Reporting and Resolution System for students, faculty, and maintenance staff.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

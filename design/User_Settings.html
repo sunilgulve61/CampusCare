@@ -1,0 +1,317 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CampusCare - User Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#001c3a",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6",
+            "surface": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "primary-fixed-dim": "#b0c8f0",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "outline": "#74777f",
+            "primary": "#00152f",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#29a195",
+            "error": "#ba1a1a",
+            "on-primary-container": "#7a92b7",
+            "surface-dim": "#cbdbf5",
+            "on-primary-fixed-variant": "#304869",
+            "surface-container-high": "#dce9ff",
+            "inverse-primary": "#b0c8f0",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-surface-variant": "#43474e",
+            "background": "#f8f9ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#213145",
+            "outline-variant": "#c4c6cf",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-container": "#316bf3",
+            "tertiary-fixed": "#89f5e7",
+            "on-surface": "#0b1c30",
+            "tertiary": "#001916",
+            "surface-tint": "#485f82",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed": "#00174b",
+            "on-error": "#ffffff",
+            "primary-container": "#0f2a4a",
+            "secondary": "#0051d5",
+            "tertiary-container": "#00302b",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "primary-fixed": "#d4e3ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-secondary-container": "#fefcff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "headline-xl": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "body-lg": ["Public Sans"],
+            "body-sm": ["Public Sans"],
+            "headline-lg": ["Public Sans"],
+            "headline-sm": ["Public Sans"],
+            "body-md": ["Public Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-xl": ["36px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- TopAppBar -->
+<header class="bg-surface text-primary sticky top-0 z-40 border-b border-outline-variant">
+<div class="flex justify-between items-center w-full px-gutter py-space-sm max-w-7xl mx-auto">
+<div class="flex items-center gap-space-md">
+<button aria-label="Open menu" class="md:hidden text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container transition-colors duration-200">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="font-headline-md font-extrabold text-primary">CampusCare</span>
+</div>
+<div class="hidden md:flex items-center gap-space-md">
+<span class="text-label-md text-on-surface-variant">Admin Console</span>
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A professional portrait photograph of a university administrator in a bright, modern corporate office setting. The person is wearing smart business casual attire and smiling warmly towards the camera. The background features blurred architectural elements of a contemporary higher education campus building with soft, natural daylight filtering through large windows. The overall aesthetic is clean, authoritative, and welcoming." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-U8P5aU0RWACQgB35hlUaQN5pGkQpvFVdKxsVqTSCpk5YR6d0lFxgWgUABFAc3HQr5XPTo3ZXUZjnglq1kBo386YSKJQNQio5GJkbvuC99PUJxHVn7hhBnz9brQ0jwTgDo1cUOiGwgng1jtHerCIwZ4RnpJq_2tm1KVG58PK0Ij1qY_RBKhKfUMQ-I64WVm3Esjlq4DiHIOll1s4l50ZeumZ8lb76eUUzZD3COCRI">
+</div>
+</div>
+</header>
+<div class="flex flex-1 w-full max-w-7xl mx-auto">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col justify-between h-[calc(100vh-4rem)] sticky top-16 w-64 p-space-md bg-surface-container-low border-r border-outline-variant">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm px-3 py-2">
+<img class="w-10 h-10 rounded-full object-cover border border-outline-variant" data-alt="A professional portrait photograph of a university administrator in a bright, modern corporate office setting. The person is wearing smart business casual attire and smiling warmly towards the camera. The background features blurred architectural elements of a contemporary higher education campus building with soft, natural daylight filtering through large windows. The overall aesthetic is clean, authoritative, and welcoming." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2aczn1hzYa7iTAUBCJjmMyCMD1fuF4bCZsUe5i6GjsdfqYirJQy1wVBLcvbrkD8q4SsbCgt-rv5vz6M8xgwQ31qkngJzxXAnHGSszbdtBxAf2XmpEDreD8CKon4HHS2w1iAxW4sbAE0FfuQ9vba9AZE_jFdl3S_LBDYucTEx2BUVLyI24E6nPcsZVR9ALIq4nlJlKCTV8WBOhr4DW4FzE9Pwk7lS_Tmk5EICgsH62">
+<div class="overflow-hidden">
+<h4 class="font-headline-sm text-primary truncate">CampusCare Admin</h4>
+<p class="text-body-sm text-on-surface-variant truncate">admin@campus.edu</p>
+</div>
+</div>
+<nav class="flex flex-col gap-1 mt-4">
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">report</span>
+<span class="text-label-md">Issues</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">apartment</span>
+<span class="text-label-md">Departments</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-md">Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm bg-secondary-container text-on-secondary-container font-bold rounded-lg px-3 py-2 transition-all duration-200 scale-0.98x" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="text-label-md">Settings</span>
+</a>
+</nav>
+</div>
+<div class="flex flex-col gap-1 border-t border-outline-variant pt-space-md">
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-label-md">Help</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-gutter md:p-space-xl max-w-5xl">
+<div class="mb-space-lg">
+<h1 class="font-headline-xl text-primary mb-space-xs">Account Preferences</h1>
+<p class="text-body-lg text-on-surface-variant">Manage your campus profile details, security credentials, and notification preferences.</p>
+</div>
+<div class="grid grid-cols-1 gap-space-lg">
+<!-- Profile Details Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-md pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">person</span>
+<h2 class="font-headline-md text-primary">Profile Details</h2>
+</div>
+<span class="px-3 py-1 bg-primary-container text-on-primary-container text-label-sm rounded-full font-bold">Admin Role</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg items-center mb-space-lg">
+<div class="flex flex-col items-center justify-center gap-space-sm">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-outline-variant shadow-md" data-alt="A professional portrait photograph of a university administrator in a bright, modern corporate office setting. The person is wearing smart business casual attire and smiling warmly towards the camera. The background features blurred architectural elements of a contemporary higher education campus building with soft, natural daylight filtering through large windows. The overall aesthetic is clean, authoritative, and welcoming." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3g8NLSbvZew9WIfRQkfRsWsWg2TWkQzmsLQSvIV93AMuh9Qj673PP6_dKluFEFr49xGnMx5dkObLALLJ5Jpt2dxRluiTmnLztymH_wFXueDaBT-snPnUNuIipP9S0wXDcBdQEHbdjPiFgF5Fu-I7-1yAGiipTY614d419CTeCfjqOZI4p9wN9vELoWgIOoW8a2co8wXMoGDNgcnSXYL2lSQSqUny3zfHpr8WaQMim">
+<button class="px-3 py-1.5 border border-outline-variant text-primary text-label-md font-label-md rounded hover:bg-surface-container transition-colors">Change Photo</button>
+</div>
+<div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">Full Name</label>
+<input class="w-full bg-surface border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" type="text" value="Alex Morgan">
+</div>
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">Campus Email</label>
+<input class="w-full bg-surface-container border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface-variant cursor-not-allowed" disabled="" type="email" value="admin@campus.edu">
+</div>
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">Department / Office</label>
+<input class="w-full bg-surface border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" type="text" value="Facilities &amp; Operations">
+</div>
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">Phone Number</label>
+<input class="w-full bg-surface border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" type="tel" value="+1 (555) 382-9100">
+</div>
+</div>
+</div>
+<div class="flex justify-end">
+<button class="bg-primary text-on-primary px-space-md py-2 rounded text-label-md hover:bg-primary-container transition-colors">Save Changes</button>
+</div>
+</section>
+<!-- Appearance & Theme Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center gap-space-sm mb-space-md pb-space-sm border-b border-outline-variant">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">palette</span>
+<h2 class="font-headline-md text-primary">Appearance &amp; Theme</h2>
+</div>
+<div class="flex items-center justify-between py-space-sm">
+<div>
+<h3 class="font-headline-sm text-primary">Dark Mode Theme</h3>
+<p class="text-body-sm text-on-surface-variant">Switch between high-contrast light and dark interface configurations.</p>
+</div>
+<button class="relative inline-flex h-6 w-11 items-center rounded-full bg-outline-variant transition-colors focus:outline-none focus:ring-2 focus:ring-secondary" id="theme-toggle">
+<span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1" id="theme-toggle-handle"></span>
+</button>
+</div>
+</section>
+<!-- Notification Preferences Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center gap-space-sm mb-space-md pb-space-sm border-b border-outline-variant">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">notifications</span>
+<h2 class="font-headline-md text-primary">Notification Preferences</h2>
+</div>
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between py-space-xs">
+<div>
+<h3 class="font-headline-sm text-primary">Email Notifications</h3>
+<p class="text-body-sm text-on-surface-variant">Receive summary updates and ticket status alerts via institutional email.</p>
+</div>
+<input checked="" class="w-5 h-5 text-secondary border-outline-variant rounded focus:ring-secondary" type="checkbox">
+</div>
+<div class="flex items-center justify-between py-space-xs border-t border-outline-variant pt-space-md">
+<div>
+<h3 class="font-headline-sm text-primary">Push Alerts on Critical Issues</h3>
+<p class="text-body-sm text-on-surface-variant">Instant browser notifications when high-priority maintenance requests are submitted.</p>
+</div>
+<input checked="" class="w-5 h-5 text-secondary border-outline-variant rounded focus:ring-secondary" type="checkbox">
+</div>
+<div class="flex items-center justify-between py-space-xs border-t border-outline-variant pt-space-md">
+<div>
+<h3 class="font-headline-sm text-primary">Weekly Analytics Digest</h3>
+<p class="text-body-sm text-on-surface-variant">Automated report detailing resolution times and departmental workload.</p>
+</div>
+<input class="w-5 h-5 text-secondary border-outline-variant rounded focus:ring-secondary" type="checkbox">
+</div>
+</div>
+</section>
+<!-- Security & Password Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center gap-space-sm mb-space-md pb-space-sm border-b border-outline-variant">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">lock</span>
+<h2 class="font-headline-md text-primary">Security &amp; Password</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-lg">
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">Current Password</label>
+<input class="w-full bg-surface border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" placeholder="••••••••" type="password">
+</div>
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">New Password</label>
+<input class="w-full bg-surface border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" placeholder="••••••••" type="password">
+</div>
+<div>
+<label class="block text-label-sm text-on-surface-variant mb-space-xs">Confirm New Password</label>
+<input class="w-full bg-surface border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary" placeholder="••••••••" type="password">
+</div>
+</div>
+<div class="flex justify-end">
+<button class="bg-primary text-on-primary px-space-md py-2 rounded text-label-md hover:bg-primary-container transition-colors">Update Password</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-low text-primary border-t border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-space-md max-w-7xl mx-auto gap-space-md">
+<p class="text-label-sm text-on-surface-variant">© 2025 CampusCare Platform. All rights reserved.</p>
+<div class="flex items-center gap-space-lg">
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">Privacy Policy</a>
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">Terms of Service</a>
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">Support Contact</a>
+</div>
+</div>
+</footer>
+<script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggleHandle = document.getElementById('theme-toggle-handle');
+    const htmlElement = document.documentElement;
+
+    themeToggle.addEventListener('click', () => {
+      if (htmlElement.classList.contains('dark')) {
+        htmlElement.classList.remove('dark');
+        themeToggle.classList.remove('bg-secondary');
+        themeToggle.classList.add('bg-outline-variant');
+        themeToggleHandle.classList.remove('translate-x-6');
+        themeToggleHandle.classList.add('translate-x-1');
+      } else {
+        htmlElement.classList.add('dark');
+        themeToggle.classList.remove('bg-outline-variant');
+        themeToggle.classList.add('bg-secondary');
+        themeToggleHandle.classList.remove('translate-x-1');
+        themeToggleHandle.classList.add('translate-x-6');
+      }
+    });
+  </script>
+
+
+</body></html>

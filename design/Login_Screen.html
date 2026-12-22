@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CampusCare - Secure Authentication</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-primary-fixed": "#001c3a",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6",
+            "surface": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "primary-fixed-dim": "#b0c8f0",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "outline": "#74777f",
+            "primary": "#00152f",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#29a195",
+            "error": "#ba1a1a",
+            "on-primary-container": "#7a92b7",
+            "surface-dim": "#cbdbf5",
+            "on-primary-fixed-variant": "#304869",
+            "surface-container-high": "#dce9ff",
+            "inverse-primary": "#b0c8f0",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-surface-variant": "#43474e",
+            "background": "#f8f9ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#213145",
+            "outline-variant": "#c4c6cf",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-container": "#316bf3",
+            "tertiary-fixed": "#89f5e7",
+            "on-surface": "#0b1c30",
+            "tertiary": "#001916",
+            "surface-tint": "#485f82",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed": "#00174b",
+            "on-error": "#ffffff",
+            "primary-container": "#0f2a4a",
+            "secondary": "#0051d5",
+            "tertiary-container": "#00302b",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "primary-fixed": "#d4e3ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-secondary-container": "#fefcff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem"
+          },
+          fontFamily: {
+            "headline-md": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "headline-xl": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "body-lg": ["Public Sans"],
+            "body-sm": ["Public Sans"],
+            "headline-lg": ["Public Sans"],
+            "headline-sm": ["Public Sans"],
+            "body-md": ["Public Sans"]
+          },
+          fontSize: {
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-xl": ["36px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col justify-between selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- TopAppBar (Transactional/Auth view: minimalist branding) -->
+<header class="bg-surface text-primary w-full shadow-sm">
+<div class="flex justify-between items-center w-full px-gutter py-space-sm max-w-7xl mx-auto">
+<div class="flex items-center space-x-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="shield">shield</span>
+<span class="text-headline-md font-headline-md font-extrabold text-primary">CampusCare</span>
+</div>
+<div class="flex items-center space-x-space-md">
+<span class="text-label-md text-on-surface-variant hidden sm:inline">Need assistance?</span>
+<a class="text-label-md text-secondary font-bold hover:underline" href="#support">Help Desk</a>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex items-center justify-center px-gutter py-space-xl">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-xl border border-outline-variant shadow-lg p-space-lg sm:p-space-xl">
+<!-- Institutional Branding & Header -->
+<div class="text-center mb-space-lg">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-fixed mb-space-md text-primary">
+<span class="material-symbols-outlined text-2xl" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-primary mb-space-xs">Institutional Sign In</h1>
+<p class="text-body-md text-on-surface-variant">Secure authentication portal for students, faculty, and administrators.</p>
+</div>
+<!-- Role Selector Tabs -->
+<div class="mb-space-lg">
+<label class="block text-label-sm font-label-sm text-on-surface-variant mb-space-xs uppercase tracking-wider">Select Role</label>
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-low p-1 rounded-lg border border-outline-variant items-center">
+<button class="py-2 text-label-md font-label-md rounded transition-all duration-200 bg-surface text-primary shadow-sm font-bold" id="role-Student" onclick="setRole('Student')" type="button">Student</button>
+<button class="py-2 text-label-md font-label-md rounded transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="role-Staff" onclick="setRole('Staff')" type="button">Staff</button>
+<button class="py-2 text-label-md font-label-md rounded transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="role-Admin" onclick="setRole('Admin')" type="button">Admin</button>
+</div>
+</div>
+<!-- Login Form -->
+<form class="space-y-space-lg" onsubmit="event.preventDefault(); alert('Authentication simulated successfully.');">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-space-xs">Institutional Email</label>
+<div class="relative">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 text-outline">
+<span class="material-symbols-outlined text-lg" data-icon="mail">mail</span>
+</span>
+<input class="w-full pl-10 pr-3 py-2 bg-surface border border-outline-variant rounded-lg text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent text-body-md" placeholder="username@campus.edu" required="" type="email">
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-space-xs">
+<label class="block text-label-md font-label-md text-on-surface">Password</label>
+<a class="text-label-sm text-secondary hover:underline" href="#forgot">Forgot password?</a>
+</div>
+<div class="relative">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 text-outline">
+<span class="material-symbols-outlined text-lg" data-icon="key">key</span>
+</span>
+<input class="w-full pl-10 pr-3 py-2 bg-surface border border-outline-variant rounded-lg text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent text-body-md" placeholder="••••••••••••" required="" type="password">
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<label class="flex items-center space-x-space-xs cursor-pointer">
+<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox">
+<span class="text-on-surface-variant">Remember this device</span>
+</label>
+</div>
+<button class="w-full bg-primary text-on-primary py-2.5 px-4 rounded-lg font-label-md text-label-md hover:bg-primary-container transition-all duration-200 shadow-sm flex items-center justify-center space-x-space-xs" type="submit">
+<span class="material-symbols-outlined text-lg" data-icon="login">login</span>
+<span>Sign In to CampusCare</span>
+</button>
+</form>
+<!-- Security Notice Footer inside card -->
+<div class="mt-space-lg pt-space-md border-t border-outline-variant text-center">
+<p class="text-body-sm text-outline flex items-center justify-center space-x-1">
+<span class="material-symbols-outlined text-xs" data-icon="verified_user">verified_user</span>
+<span>Protected by 256-bit SSL Encryption &amp; SSO</span>
+</p>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low border-t border-outline-variant text-on-surface-variant">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-space-md max-w-7xl mx-auto text-label-sm">
+<p>© 2025 CampusCare Platform. All rights reserved.</p>
+<div class="flex space-x-space-md mt-space-sm md:mt-0">
+<a class="hover:text-primary transition-colors duration-200" href="#privacy">Privacy Policy</a>
+<a class="hover:text-primary transition-colors duration-200" href="#terms">Terms of Service</a>
+<a class="hover:text-primary transition-colors duration-200" href="#support">Support Contact</a>
+</div>
+</div>
+</footer>
+<script>
+    function setRole(role) {
+      ['Student', 'Staff', 'Admin'].forEach(r => {
+        const btn = document.getElementById(`role-${r}`);
+        if (r === role) {
+          btn.className = "py-2 text-label-md font-label-md rounded transition-all duration-200 bg-surface text-primary shadow-sm font-bold";
+        } else {
+          btn.className = "py-2 text-label-md font-label-md rounded transition-all duration-200 text-on-surface-variant hover:text-on-surface";
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CampusCare - Report Details #CC-2025-4821</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#001c3a",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6",
+            "surface": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "primary-fixed-dim": "#b0c8f0",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "outline": "#74777f",
+            "primary": "#00152f",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#29a195",
+            "error": "#ba1a1a",
+            "on-primary-container": "#7a92b7",
+            "surface-dim": "#cbdbf5",
+            "on-primary-fixed-variant": "#304869",
+            "surface-container-high": "#dce9ff",
+            "inverse-primary": "#b0c8f0",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-surface-variant": "#43474e",
+            "background": "#f8f9ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#213145",
+            "outline-variant": "#c4c6cf",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-container": "#316bf3",
+            "tertiary-fixed": "#89f5e7",
+            "on-surface": "#0b1c30",
+            "tertiary": "#001916",
+            "surface-tint": "#485f82",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed": "#00174b",
+            "on-error": "#ffffff",
+            "primary-container": "#0f2a4a",
+            "secondary": "#0051d5",
+            "tertiary-container": "#00302b",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "primary-fixed": "#d4e3ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-secondary-container": "#fefcff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "headline-xl": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "body-lg": ["Public Sans"],
+            "body-sm": ["Public Sans"],
+            "headline-lg": ["Public Sans"],
+            "headline-sm": ["Public Sans"],
+            "body-md": ["Public Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-xl": ["36px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col">
+<!-- TopAppBar Component (from JSON) -->
+<header class="bg-surface dark:bg-surface text-primary dark:text-inverse-primary sticky top-0 z-30">
+<div class="flex justify-between items-center w-full px-gutter py-space-sm max-w-7xl mx-auto">
+<div class="flex items-center gap-space-md">
+<button aria-label="Open Menu" class="p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-200 md:hidden">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="text-headline-md font-headline-md font-extrabold text-primary dark:text-inverse-primary">CampusCare</span>
+</div>
+<div class="hidden md:flex items-center gap-space-md">
+<span class="text-label-md font-label-md text-on-surface-variant">Admin Portal</span>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-label-sm">
+          AD
+        </div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 max-w-7xl w-full mx-auto">
+<!-- SideNavBar Component (from JSON) -->
+<aside class="hidden md:flex flex-col justify-between h-screen sticky top-[53px] w-64 p-space-md bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant">
+<div>
+<!-- Header User info -->
+<div class="flex items-center gap-space-sm mb-space-xl p-space-xs">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold">
+            AC
+          </div>
+<div>
+<h4 class="text-headline-sm font-headline-sm text-on-surface">CampusCare Admin</h4>
+<p class="text-label-sm font-label-sm text-on-surface-variant">admin@campus.edu</p>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-label-md font-label-md">Dashboard</span>
+</a>
+<!-- Active Tab: Issues -->
+<a class="flex items-center gap-space-sm bg-secondary-container text-on-secondary-container font-bold rounded-lg px-3 py-2 transition-all duration-200 scale-[0.98]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">report</span>
+<span class="text-label-md font-label-md">Issues</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">apartment</span>
+<span class="text-label-md font-label-md">Departments</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-md font-label-md">Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-md font-label-md">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation Items -->
+<div class="flex flex-col gap-space-xs border-t border-outline-variant pt-space-md">
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-label-md font-label-md">Help</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-md font-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-gutter md:p-margin flex flex-col gap-space-lg">
+<!-- Back Navigation & Header Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<a class="p-space-xs rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container transition-colors flex items-center justify-center" href="#">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+</a>
+<div>
+<div class="flex items-center gap-space-sm">
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container uppercase">Facilities</span>
+<span class="text-on-surface-variant text-body-sm">Submitted on Oct 24, 2025</span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-on-background mt-1">Report #CC-2025-4821</h1>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md rounded bg-surface-container-high text-on-surface font-label-md hover:bg-surface-container-highest transition-colors flex items-center gap-space-xs py-2">
+<span class="material-symbols-outlined text-sm">print</span> Print Report
+          </button>
+<button class="px-space-md rounded bg-primary text-on-primary font-label-md hover:bg-primary-container transition-colors flex items-center gap-space-xs py-2">
+<span class="material-symbols-outlined text-sm">edit</span> Update Status
+          </button>
+</div>
+</div>
+<!-- Bento Grid Layout for Report Details -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Left & Center Columns: Primary Information & Timeline -->
+<div class="lg:col-span-2 flex flex-col gap-space-lg">
+<!-- Summary Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Main Lecture Hall B-102 Projector Malfunction</h3>
+<p class="text-on-surface-variant text-body-md mt-1">The ceiling-mounted projection system is failing to display inputs from HDMI sources and shows persistent flickering lines across the upper half of the screen during evening lectures.</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-label-sm font-label-sm flex items-center gap-1 border border-amber-300 shrink-0 whitespace-nowrap">
+<span class="material-symbols-outlined text-sm">schedule</span> In Progress
+              </span>
+</div>
+<!-- Meta Data Grid -->
+<div class="grid grid-cols-2 md:grid-cols-3 gap-space-md pt-space-md border-t border-outline-variant/50">
+<div>
+<span class="text-label-sm text-on-surface-variant">Location</span>
+<p class="text-body-md font-semibold text-on-surface">Science &amp; Tech Building, Room B-102</p>
+</div>
+<div>
+<span class="text-label-sm text-on-surface-variant">Category</span>
+<p class="text-body-md font-semibold text-on-surface">AV &amp; Electrical Equipment</p>
+</div>
+<div>
+<span class="text-label-sm text-on-surface-variant">Priority Level</span>
+<p class="text-body-md font-semibold text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">error</span> High Priority
+                </p>
+</div>
+</div>
+</div>
+<!-- Attached Photo & Location Map Preview -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Photo Preview Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex justify-between items-center">
+<h4 class="text-headline-sm font-headline-sm text-on-surface">Attached Evidence</h4>
+<span class="text-label-sm text-on-surface-variant">1 photo</span>
+</div>
+<div class="relative rounded-lg overflow-hidden border border-outline-variant h-48 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A detailed high-resolution photograph showcasing a modern university lecture hall projector screen displaying glitching horizontal lines and digital distortion, set against a bright, corporate light-mode interior with soft overhead lighting and structured architectural finishes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8vDb3OVAGeZWqgtQNX5wDyaEREKEhVRfyx3wKW6dnt1cc8lEfaUavOMpFqz-6dnAX_mWrMkHOhqVcN7CRJkiqE0ZmM6QWlvpEsdRdbXpLxhU2CyEj_ClNQdXNdCFelusA2-YKQ6tpcyTKh1awELWxUSSLvxuYkqvIlJ-LLFv2rVYeMvcypMpU5Qg0Pi-QuctncoYdlgf6_eWx1QfooXUShU2kkVN72YfTr_srONZ5">
+</div>
+</div>
+<!-- Location Map Preview Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex justify-between items-center">
+<h4 class="text-headline-sm font-headline-sm text-on-surface">Location Map</h4>
+<span class="text-label-sm text-on-surface-variant" data-location="Campus Central">Science Quad</span>
+</div>
+<div class="relative rounded-lg overflow-hidden border border-outline-variant h-48 bg-surface-container flex items-center justify-center">
+<img class="w-full h-full object-cover opacity-90" data-alt="A clean, minimalist vector architectural campus map visualization rendered in professional muted blue and slate tones, highlighting the Science and Technology Building with a precise map pin marker, maintaining a corporate and structured light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwgVxhQ8UKyF3GCAtmZyHcbVRsAzA9X6I30ve_NhGIrUE42fZj3JukKAANZy_G0rhV96KuyVZCidqqZokfRaD3-i_kp9b0cWj09DfrDVvZ9nVCppyKj4xtxIpry9uWsLndys2zvEgDidhPan3De7kck_0w5vlRuAVxHTB_HxAGOfmWl61QdtNXZdezczgKIrENJOWi3R7ku-izt7bZQuianTKH1_WZLvs1CdZo1AmD">
+<div class="absolute inset-0 bg-primary/5 flex items-center justify-center">
+<span class="px-3 py-1.5 bg-surface text-on-surface rounded shadow-md text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-primary">location_on</span> Science &amp; Tech Building, B-102
+                  </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Comment & Update Thread -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<h4 class="text-headline-sm font-headline-sm text-on-surface">Activity &amp; Update Thread</h4>
+<div class="flex flex-col gap-space-md divide-y divide-outline-variant/30">
+<!-- Comment Item 1 -->
+<div class="flex gap-space-md pt-space-md first:pt-0">
+<div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-bold text-label-sm shrink-0">
+                  MR
+                </div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<h5 class="text-label-md font-label-md text-on-surface">Marcus Reynolds <span class="text-on-surface-variant font-normal text-body-sm">(Staff)</span></h5>
+<span class="text-label-sm text-on-surface-variant">Oct 24, 2025 - 14:32</span>
+</div>
+<p class="text-body-md text-on-surface-variant mt-1">Dispatched an on-site technician to inspect the HDMI matrix switch. Replacement bulbs and testing kits have been ordered if the ballast is fried.</p>
+</div>
+</div>
+<!-- Comment Item 2 -->
+<div class="flex gap-space-md pt-space-md">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-label-sm shrink-0">
+                  JD
+                </div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<h5 class="text-label-md font-label-md text-on-surface">John Doe <span class="text-on-surface-variant font-normal text-body-sm">(Reporter)</span></h5>
+<span class="text-label-sm text-on-surface-variant">Oct 24, 2025 - 10:15</span>
+</div>
+<p class="text-body-md text-on-surface-variant mt-1">Thank you for the quick acknowledgment. Please let us know before entering the room as there is a seminar running until 12 PM.</p>
+</div>
+</div>
+</div>
+<!-- Add Comment Input Box -->
+<div class="mt-space-md pt-space-md border-t border-outline-variant flex flex-col gap-space-sm">
+<label class="text-label-md text-on-surface" for="new-comment">Add a public update or internal note</label>
+<textarea class="w-full rounded border border-outline-variant p-space-sm text-body-md bg-surface text-on-surface focus:border-primary focus:ring-1 focus:ring-primary" id="new-comment" placeholder="Type your message here..." rows="3"></textarea>
+<div class="flex justify-end gap-space-sm">
+<button class="px-space-md rounded border border-outline-variant text-on-surface font-label-md hover:bg-surface-container transition-colors py-2">
+                  Attach File
+                </button>
+<button class="px-space-md rounded bg-primary text-on-primary font-label-md hover:bg-primary-container transition-colors py-2">
+                  Post Update
+                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Assigned Staff & Status Timeline -->
+<div class="flex flex-col gap-space-lg">
+<!-- Assigned Staff Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<h4 class="text-headline-sm font-headline-sm text-on-surface">Assigned Staff</h4>
+<div class="flex items-center gap-space-md p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/40">
+<div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold">
+                MR
+              </div>
+<div>
+<h5 class="text-label-md font-label-md text-on-surface">Marcus Reynolds</h5>
+<p class="text-body-sm text-on-surface-variant">Lead AV Technician</p>
+<span class="text-label-sm text-secondary font-medium">Facilities Dept.</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-sm">mail</span> mreynolds@campus.edu
+              </div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-sm">phone</span> ext. 4812
+              </div>
+</div>
+<button class="w-full rounded border border-outline-variant text-on-surface font-label-md hover:bg-surface-container transition-colors text-center py-2">
+              Reassign Staff Member
+            </button>
+</div>
+<!-- Status Timeline History -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<h4 class="text-headline-sm font-headline-sm text-on-surface">Status Timeline</h4>
+<div class="relative pl-6 space-y-6 before:absolute before:top-2 before:bottom-2 before:w-0.5 before:bg-outline-variant before:left-1.5">
+<!-- Timeline Step 1 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-secondary ring-4 ring-surface-container-lowest"></div>
+<div>
+<span class="text-label-sm text-on-surface-variant">Oct 24, 2025 - 14:30</span>
+<h5 class="text-label-md font-label-md text-on-surface">In Progress</h5>
+<p class="text-body-sm text-on-surface-variant mt-0.5">Technician dispatched for on-site diagnosis.</p>
+</div>
+</div>
+<!-- Timeline Step 2 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-outline ring-4 ring-surface-container-lowest"></div>
+<div>
+<span class="text-label-sm text-on-surface-variant">Oct 24, 2025 - 09:12</span>
+<h5 class="text-label-md font-label-md text-on-surface">Assigned</h5>
+<p class="text-body-sm text-on-surface-variant mt-0.5">Routed to Facilities AV team queue.</p>
+</div>
+</div>
+<!-- Timeline Step 3 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-outline ring-4 ring-surface-container-lowest"></div>
+<div>
+<span class="text-label-sm text-on-surface-variant">Oct 24, 2025 - 08:45</span>
+<h5 class="text-label-md font-label-md text-on-surface">Submitted</h5>
+<p class="text-body-sm text-on-surface-variant mt-0.5">Report created by John Doe.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer Component (from JSON) -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low text-primary dark:text-inverse-primary border-t border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-space-md max-w-7xl mx-auto">
+<span class="text-headline-sm font-headline-sm font-extrabold text-primary dark:text-inverse-primary">CampusCare</span>
+<p class="text-label-sm font-label-sm text-on-surface-variant my-space-sm md:my-0">© 2025 CampusCare Platform. All rights reserved.</p>
+<div class="flex gap-space-md">
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Support Contact</a>
+</div>
+</div>
+</footer>
+
+
+</body></html>

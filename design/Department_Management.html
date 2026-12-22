@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CampusCare - Department Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#001c3a",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6",
+            "surface": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "primary-fixed-dim": "#b0c8f0",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "outline": "#74777f",
+            "primary": "#00152f",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#29a195",
+            "error": "#ba1a1a",
+            "on-primary-container": "#7a92b7",
+            "surface-dim": "#cbdbf5",
+            "on-primary-fixed-variant": "#304869",
+            "surface-container-high": "#dce9ff",
+            "inverse-primary": "#b0c8f0",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-surface-variant": "#43474e",
+            "background": "#f8f9ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#213145",
+            "outline-variant": "#c4c6cf",
+            "on-tertiary": "#ffffff",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-container": "#316bf3",
+            "tertiary-fixed": "#89f5e7",
+            "on-surface": "#0b1c30",
+            "tertiary": "#001916",
+            "surface-tint": "#485f82",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed": "#00174b",
+            "on-error": "#ffffff",
+            "primary-container": "#0f2a4a",
+            "secondary": "#0051d5",
+            "tertiary-container": "#00302b",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "primary-fixed": "#d4e3ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-secondary-container": "#fefcff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "headline-xl": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "body-lg": ["Public Sans"],
+            "body-sm": ["Public Sans"],
+            "headline-lg": ["Public Sans"],
+            "headline-sm": ["Public Sans"],
+            "body-md": ["Public Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-xl": ["36px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col md:flex-row antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col justify-between h-screen w-64 p-space-md bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant sticky top-0 z-20">
+<div class="flex flex-col gap-space-lg">
+<div class="flex items-center gap-space-sm px-2">
+<span class="text-headline-md font-headline-md font-extrabold text-primary dark:text-inverse-primary">CampusCare</span>
+</div>
+<div class="flex items-center gap-space-sm p-2 bg-surface-container rounded-xl">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-md">AD</div>
+<div class="flex flex-col overflow-hidden">
+<span class="text-label-md font-label-md text-on-surface truncate">CampusCare Admin</span>
+<span class="text-body-sm text-on-surface-variant truncate">admin@campus.edu</span>
+</div>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-label-md font-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">report</span>
+<span class="text-label-md font-label-md">Issues</span>
+</a>
+<a class="flex items-center gap-space-sm bg-secondary-container text-on-secondary-container font-bold rounded-lg px-3 py-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">apartment</span>
+<span class="text-label-md font-label-md">Departments</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-md font-label-md">Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-md font-label-md">Settings</span>
+</a>
+</nav>
+</div>
+<div class="flex flex-col gap-1 border-t border-outline-variant pt-space-md">
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-label-md font-label-md">Help</span>
+</a>
+<a class="flex items-center gap-space-sm text-on-surface-variant px-3 py-2 hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-md font-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopAppBar (Mobile & Header) -->
+<header class="flex justify-between items-center w-full px-gutter py-space-sm max-w-7xl mx-auto bg-surface dark:bg-surface sticky top-0 z-10 md:hidden">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Open menu" class="p-2 text-primary dark:text-inverse-primary hover:bg-surface-container rounded-lg">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="text-headline-md font-headline-md font-extrabold text-primary dark:text-inverse-primary">CampusCare</span>
+</div>
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-sm">AD</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 px-gutter py-space-lg max-w-7xl w-full mx-auto flex flex-col gap-space-lg">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<h1 class="text-headline-xl font-headline-xl text-on-background">Department Management</h1>
+<p class="text-body-lg text-on-surface-variant">Manage maintenance squads, staff rosters, workload thresholds, and direct communication lines.</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="bg-primary text-on-primary px-4 py-2 rounded-lg font-label-md hover:opacity-90 transition-opacity flex items-center gap-space-xs shadow-sm">
+<span class="material-symbols-outlined text-sm">add</span>
+<span>Add Department</span>
+</button>
+</div>
+</div>
+<!-- Quick Metrics Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest border border-outline-variant p-space-md rounded-xl flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="text-label-md font-label-md">Active Departments</span>
+<span class="material-symbols-outlined text-secondary">apartment</span>
+</div>
+<div class="mt-space-md">
+<span class="text-headline-lg font-headline-lg text-on-background">5</span>
+<span class="text-body-sm text-on-surface-variant ml-2">Fully Staffed</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-space-md rounded-xl flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="text-label-md font-label-md">Total Personnel</span>
+<span class="material-symbols-outlined text-secondary">group</span>
+</div>
+<div class="mt-space-md">
+<span class="text-headline-lg font-headline-lg text-on-background">42</span>
+<span class="text-body-sm text-on-surface-variant ml-2">Active Field Techs</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-space-md rounded-xl flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="text-label-md font-label-md">Avg Workload Limit</span>
+<span class="material-symbols-outlined text-secondary">speed</span>
+</div>
+<div class="mt-space-md">
+<span class="text-headline-lg font-headline-lg text-on-background">12 Tickets</span>
+<span class="text-body-sm text-on-surface-variant ml-2">Per Technician</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-space-md rounded-xl flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="text-label-md font-label-md">Open Escalations</span>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="mt-space-md">
+<span class="text-headline-lg font-headline-lg text-on-background">3</span>
+<span class="text-body-sm text-error ml-2">Requires Review</span>
+</div>
+</div>
+</div>
+<!-- Department Bento Grid / List -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Left 2 Cols: Departments Management Cards -->
+<div class="lg:col-span-2 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="text-headline-md font-headline-md text-on-background">Campus Squadrons</h2>
+<div class="flex items-center gap-space-xs">
+<span class="text-body-sm text-on-surface-variant">Filter by:</span>
+<select class="text-label-md bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1 text-on-surface">
+<option>All Departments</option>
+<option>Active</option>
+<option>High Load</option>
+</select>
+</div>
+</div>
+<!-- Department Card 1: Electrical -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm hover:border-outline transition-colors">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center gap-space-sm pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-background">Electrical Services</h3>
+<p class="text-body-sm text-on-surface-variant">Lead: Dr. Marcus Vance • Ext: #4401</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-tertiary-container text-on-tertiary-container">Optimal Load</span>
+<button class="p-2 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md text-body-md">
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Staff Roster</span>
+<span class="font-semibold text-on-background">8 Technicians</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Workload Threshold</span>
+<span class="font-semibold text-on-background">10 Tickets / Tech</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Contact Dispatch</span>
+<span class="font-semibold text-secondary">electrical-desk@campus.edu</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/50">
+<div class="flex -space-x-2">
+<div class="rounded-full ring-2 ring-surface bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center h-8 w-8">MV</div>
+<div class="rounded-full ring-2 ring-surface bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center h-8 w-8">JS</div>
+<div class="rounded-full ring-2 ring-surface bg-tertiary text-on-tertiary text-[10px] font-bold flex items-center justify-center h-8 w-8">AK</div>
+<div class="rounded-full ring-2 ring-surface bg-surface-variant text-on-surface text-[10px] font-bold flex items-center justify-center h-8 w-8">+5</div>
+</div>
+<div class="flex gap-space-sm items-center">
+<button class="text-label-md font-label-md text-secondary hover:underline px-2 py-1">Manage Roster</button>
+<button class="text-label-md font-label-md text-primary hover:underline px-2 py-1">Edit Limits</button>
+</div>
+</div>
+</div>
+<!-- Department Card 2: Plumbing -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm hover:border-outline transition-colors">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center gap-space-sm pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined">water_drop</span>
+</div>
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-background">Plumbing &amp; Infrastructure</h3>
+<p class="text-body-sm text-on-surface-variant">Lead: Sarah Jenkins • Ext: #4402</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">High Load Warning</span>
+<button class="p-2 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md text-body-md">
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Staff Roster</span>
+<span class="font-semibold text-on-background">6 Technicians</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Workload Threshold</span>
+<span class="font-semibold text-on-background">15 Tickets / Tech</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Contact Dispatch</span>
+<span class="font-semibold text-secondary">plumbing-desk@campus.edu</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/50">
+<div class="flex -space-x-2">
+<div class="rounded-full ring-2 ring-surface bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center h-8 w-8">SJ</div>
+<div class="rounded-full ring-2 ring-surface bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center h-8 w-8">RB</div>
+<div class="rounded-full ring-2 ring-surface bg-surface-variant text-on-surface text-[10px] font-bold flex items-center justify-center h-8 w-8">+4</div>
+</div>
+<div class="flex gap-space-sm items-center">
+<button class="text-label-md font-label-md text-secondary hover:underline px-2 py-1">Manage Roster</button>
+<button class="text-label-md font-label-md text-primary hover:underline px-2 py-1">Edit Limits</button>
+</div>
+</div>
+</div>
+<!-- Department Card 3: HVAC -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm hover:border-outline transition-colors">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center gap-space-sm pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined">ac_unit</span>
+</div>
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-background">HVAC &amp; Climate Control</h3>
+<p class="text-body-sm text-on-surface-variant">Lead: Robert Chen • Ext: #4403</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-tertiary-container text-on-tertiary-container">Optimal Load</span>
+<button class="p-2 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md text-body-md">
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Staff Roster</span>
+<span class="font-semibold text-on-background">10 Technicians</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Workload Threshold</span>
+<span class="font-semibold text-on-background">12 Tickets / Tech</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Contact Dispatch</span>
+<span class="font-semibold text-secondary">hvac-desk@campus.edu</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/50">
+<div class="flex -space-x-2">
+<div class="rounded-full ring-2 ring-surface bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center h-8 w-8">RC</div>
+<div class="rounded-full ring-2 ring-surface bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center h-8 w-8">DL</div>
+<div class="rounded-full ring-2 ring-surface bg-surface-variant text-on-surface text-[10px] font-bold flex items-center justify-center h-8 w-8">+8</div>
+</div>
+<div class="flex gap-space-sm items-center">
+<button class="text-label-md font-label-md text-secondary hover:underline px-2 py-1">Manage Roster</button>
+<button class="text-label-md font-label-md text-primary hover:underline px-2 py-1">Edit Limits</button>
+</div>
+</div>
+</div>
+<!-- Department Card 4: Facilities -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm hover:border-outline transition-colors">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center gap-space-sm pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined">domain</span>
+</div>
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-background">General Facilities</h3>
+<p class="text-body-sm text-on-surface-variant">Lead: Elena Rostova • Ext: #4404</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-tertiary-container text-on-tertiary-container">Optimal Load</span>
+<button class="p-2 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md text-body-md">
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Staff Roster</span>
+<span class="font-semibold text-on-background">12 Technicians</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Workload Threshold</span>
+<span class="font-semibold text-on-background">10 Tickets / Tech</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Contact Dispatch</span>
+<span class="font-semibold text-secondary">facilities@campus.edu</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/50">
+<div class="flex -space-x-2">
+<div class="rounded-full ring-2 ring-surface bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center h-8 w-8">ER</div>
+<div class="rounded-full ring-2 ring-surface bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center h-8 w-8">TM</div>
+<div class="rounded-full ring-2 ring-surface bg-surface-variant text-on-surface text-[10px] font-bold flex items-center justify-center h-8 w-8">+10</div>
+</div>
+<div class="flex gap-space-sm items-center">
+<button class="text-label-md font-label-md text-secondary hover:underline px-2 py-1">Manage Roster</button>
+<button class="text-label-md font-label-md text-primary hover:underline px-2 py-1">Edit Limits</button>
+</div>
+</div>
+</div>
+<!-- Department Card 5: IT -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm hover:border-outline transition-colors">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center gap-space-sm pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined">dns</span>
+</div>
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-background">IT &amp; Network Infrastructure</h3>
+<p class="text-body-sm text-on-surface-variant">Lead: Arthur Pendelton • Ext: #4405</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-tertiary-container text-on-tertiary-container">Optimal Load</span>
+<button class="p-2 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md text-body-md">
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Staff Roster</span>
+<span class="font-semibold text-on-background">6 Technicians</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Workload Threshold</span>
+<span class="font-semibold text-on-background">8 Tickets / Tech</span>
+</div>
+<div class="flex flex-col">
+<span class="text-body-sm text-on-surface-variant">Contact Dispatch</span>
+<span class="font-semibold text-secondary">it-support@campus.edu</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/50">
+<div class="flex -space-x-2">
+<div class="rounded-full ring-2 ring-surface bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center h-8 w-8">AP</div>
+<div class="rounded-full ring-2 ring-surface bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center h-8 w-8">SK</div>
+<div class="rounded-full ring-2 ring-surface bg-surface-variant text-on-surface text-[10px] font-bold flex items-center justify-center h-8 w-8">+4</div>
+</div>
+<div class="flex gap-space-sm items-center">
+<button class="text-label-md font-label-md text-secondary hover:underline px-2 py-1">Manage Roster</button>
+<button class="text-label-md font-label-md text-primary hover:underline px-2 py-1">Edit Limits</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Col: Quick Settings & Staff Workload Rules -->
+<div class="flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm">
+<h3 class="text-headline-sm font-headline-sm text-on-background">Global Workload Policy</h3>
+<p class="text-body-sm text-on-surface-variant">Configure automated routing and threshold triggers when individual staff capacity reaches maximum safe limits.</p>
+<div class="flex flex-col gap-space-sm">
+<label class="text-label-md font-label-md text-on-background">Default Ticket Ceiling Per Tech</label>
+<div class="flex items-center gap-space-sm">
+<input class="w-full accent-secondary" max="30" min="5" type="range" value="12">
+<span class="font-bold text-on-background">12</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm">
+<label class="text-label-md font-label-md text-on-background">Auto-Escalation Rule</label>
+<select class="text-label-md bg-surface-container border border-outline-variant rounded-lg p-2 text-on-surface">
+<option>Route to secondary squad after 48h</option>
+<option>Notify supervisor immediately</option>
+<option>Hold in queue</option>
+</select>
+</div>
+<div class="pt-2">
+<button class="w-full bg-secondary text-on-secondary py-2 rounded-lg font-label-md hover:opacity-90 transition-opacity">Save Global Rules</button>
+</div>
+</div>
+<!-- Quick Directory Panel -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<h3 class="text-headline-sm font-headline-sm text-on-background">Emergency Contacts</h3>
+<span class="material-symbols-outlined text-on-surface-variant">call</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/50">
+<span class="text-body-md font-medium text-on-background">Campus Safety HQ</span>
+<span class="text-body-sm font-mono text-secondary">Ext. 9111</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/50">
+<span class="text-body-md font-medium text-on-background">Hazardous Materials</span>
+<span class="text-body-sm font-mono text-secondary">Ext. 4499</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="text-body-md font-medium text-on-background">Facilities Duty Officer</span>
+<span class="text-body-sm font-mono text-secondary">Ext. 4400</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-space-md max-w-7xl mx-auto gap-space-sm">
+<span class="text-label-sm text-on-surface-variant">© 2025 CampusCare Platform. All rights reserved.</span>
+<div class="flex items-center gap-space-md">
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Support Contact</a>
+</div>
+</div>
+</footer>
+</div>
+
+
+</body></html>
