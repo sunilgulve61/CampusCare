@@ -14,6 +14,7 @@ export function createCorsMiddleware(allowedOrigins: readonly string[]): Request
       res.setHeader('Access-Control-Allow-Origin', '*');
     } else if (requestOrigin && originSet.has(requestOrigin)) {
       res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader('Vary', 'Origin');
     }
 

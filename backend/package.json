@@ -13,10 +13,11 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/foundation/*.test.ts",
-    "test:watch": "tsx --test --watch tests/foundation/*.test.ts",
+    "test": "tsx --test tests/foundation/*.test.ts tests/modules/*.test.ts",
+    "test:watch": "tsx --test --watch tests/foundation/*.test.ts tests/modules/*.test.ts",
     "db:migrate": "tsx src/database/cli.ts migrate",
-    "db:status": "tsx src/database/cli.ts status"
+    "db:status": "tsx src/database/cli.ts status",
+    "db:seed": "tsx src/database/seed.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.3",

@@ -9,9 +9,10 @@
 - [x] Configure foundation tests and developer commands
 - [x] Document backend foundation in `backend/README.md` and `docs/`
 
+## Completed Business Modules
+- [x] **Module 1:** Authentication, Sessions & Users (student registration, login/logout, HttpOnly cookies + Bearer tokens, scrypt password hashing, profile update, password change with session revocation, active session management, rate limiting, security headers, admin user management & RBAC, real frontend API integration)
+
 ## Deferred Business Modules (Pending Explicit Requests)
-- [ ] Authentication & Authorization (login, session/token handling, RBAC: student / staff / admin)
-- [ ] Users module
 - [ ] Departments module
 - [ ] Problem Reports module (create, list, detail, unique tracking numbers, filtering)
 - [ ] Assignments module (assign department / staff)

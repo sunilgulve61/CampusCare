@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Mail, KeyRound, LogIn, Lock, CheckCircle2, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Mail, KeyRound, LogIn, Lock, CheckCircle2, UserPlus, User, Phone, Building2 } from 'lucide-react';
+import { ApiError } from '../api/client';
 import { useCampusCare } from '../context/CampusCareContext';
 import { UserRole } from '../types/campuscare';
 
@@ -22,21 +23,62 @@ const ROLE_DEFAULTS: Record<UserRole, { email: string; label: string; hint: stri
 };
 
 export const LoginScreen: React.FC = () => {
-  const { login, loginAsUser, users } = useCampusCare();
+  const { login, register } = useCampusCare();
+  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [role, setRole] = useState<UserRole>('student');
   const [email, setEmail] = useState(ROLE_DEFAULTS.student.email);
-  const [password, setPassword] = useState('campus2026');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [departmentLabel, setDepartmentLabel] = useState('');
+  const [phone, setPhone] = useState('');
   const [remember, setRemember] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleSelectRole = (nextRole: UserRole) => {
     setRole(nextRole);
     setEmail(ROLE_DEFAULTS[nextRole].email);
+    setErrorMessage(null);
+    setFieldErrors({});
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const switchMode = (nextMode: 'login' | 'register') => {
+    setMode(nextMode);
+    setErrorMessage(null);
+    setFieldErrors({});
+    setPassword('');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(email, role);
+    setErrorMessage(null);
+    setFieldErrors({});
+    setSubmitting(true);
+
+    try {
+      if (mode === 'register') {
+        await register({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          ...(departmentLabel.trim() ? { departmentLabel: departmentLabel.trim() } : {}),
+          ...(phone.trim() ? { phone: phone.trim() } : {}),
+        });
+      } else {
+        await login(email.trim(), password, role, remember);
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setErrorMessage(err.message);
+        if (err.fields) setFieldErrors(err.fields);
+      } else {
+        setErrorMessage('Unable to connect to the authentication server. Please try again.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -97,10 +139,10 @@ export const LoginScreen: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => loginAsUser('usr-student-1')}
+            onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
             className="px-4 py-2 rounded-lg bg-[#00152f] dark:bg-[#0051d5] text-white text-sm font-medium hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] transition-colors whitespace-nowrap shrink-0"
           >
-            Enter Demo
+            {mode === 'login' ? 'Create Account' : 'Sign In'}
           </button>
         </div>
       </header>
@@ -173,40 +215,78 @@ export const LoginScreen: React.FC = () => {
                   <Lock className="w-5 h-5" />
                 </div>
                 <h2 className="text-2xl font-bold text-[#00152f] dark:text-white font-display">
-                  Institutional Sign In
+                  {mode === 'login' ? 'Institutional Sign In' : 'Student Registration'}
                 </h2>
                 <p className="text-sm text-[#43474e] dark:text-slate-400 mt-1">
-                  Access CampusCare as a student, staff technician, or administrator.
+                  {mode === 'login'
+                    ? 'Access CampusCare as a student, staff technician, or administrator.'
+                    : 'Create your CampusCare student account to report and track issues.'}
                 </p>
               </div>
 
-              {/* Role Selector Tabs */}
-              <div className="mb-5">
-                <span className="block text-xs font-semibold text-[#43474e] dark:text-slate-400 mb-2">
-                  Select Role
-                </span>
-                <div className="grid grid-cols-3 gap-1 bg-[#eff4ff] dark:bg-slate-800 p-1 rounded-lg border border-[#dce3f4] dark:border-slate-700">
-                  {(['student', 'staff', 'admin'] as UserRole[]).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => handleSelectRole(r)}
-                      className={`py-2 px-3 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
-                        role === r
-                          ? 'bg-white dark:bg-slate-900 text-[#00152f] dark:text-white shadow-xs font-semibold'
-                          : 'text-[#43474e] dark:text-slate-400 hover:text-[#00152f] dark:hover:text-white'
-                      }`}
-                    >
-                      {ROLE_DEFAULTS[r].label}
-                    </button>
-                  ))}
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300"
+                >
+                  {errorMessage}
                 </div>
-                <p className="text-xs text-[#43474e] dark:text-slate-400 mt-2">
-                  {ROLE_DEFAULTS[role].hint}
-                </p>
-              </div>
+              )}
+
+              {mode === 'login' && (
+                <div className="mb-5">
+                  <span className="block text-xs font-semibold text-[#43474e] dark:text-slate-400 mb-2">
+                    Select Role
+                  </span>
+                  <div className="grid grid-cols-3 gap-1 bg-[#eff4ff] dark:bg-slate-800 p-1 rounded-lg border border-[#dce3f4] dark:border-slate-700">
+                    {(['student', 'staff', 'admin'] as UserRole[]).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => handleSelectRole(r)}
+                        className={`py-2 px-3 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
+                          role === r
+                            ? 'bg-white dark:bg-slate-900 text-[#00152f] dark:text-white shadow-xs font-semibold'
+                            : 'text-[#43474e] dark:text-slate-400 hover:text-[#00152f] dark:hover:text-white'
+                        }`}
+                      >
+                        {ROLE_DEFAULTS[r].label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#43474e] dark:text-slate-400 mt-2">
+                    {ROLE_DEFAULTS[role].hint}
+                  </p>
+                </div>
+              )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
+                {mode === 'register' && (
+                  <div>
+                    <label
+                      htmlFor="register-name"
+                      className="block text-sm font-medium text-[#0b1c30] dark:text-slate-200 mb-1.5"
+                    >
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-[#74777f] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="register-name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Alex Morgan"
+                        className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#c4c6cf] dark:border-slate-700 bg-[#f8f9ff] dark:bg-slate-800 text-sm text-[#0b1c30] dark:text-slate-100 placeholder:text-[#74777f] focus:outline-none focus:ring-2 focus:ring-[#0051d5]"
+                      />
+                    </div>
+                    {fieldErrors.name && (
+                      <p className="text-xs text-red-600 dark:text-red-400 mt-1">{fieldErrors.name}</p>
+                    )}
+                  </div>
+                )}
+
                 <div>
                   <label
                     htmlFor="login-email"
@@ -226,6 +306,9 @@ export const LoginScreen: React.FC = () => {
                       className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#c4c6cf] dark:border-slate-700 bg-[#f8f9ff] dark:bg-slate-800 text-sm text-[#0b1c30] dark:text-slate-100 placeholder:text-[#74777f] focus:outline-none focus:ring-2 focus:ring-[#0051d5]"
                     />
                   </div>
+                  {fieldErrors.email && (
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">{fieldErrors.email}</p>
+                  )}
                 </div>
 
                 <div>
@@ -236,13 +319,15 @@ export const LoginScreen: React.FC = () => {
                     >
                       Password
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => setHelpOpen(true)}
-                      className="text-xs font-medium text-[#0051d5] dark:text-blue-400 hover:underline"
-                    >
-                      Need help?
-                    </button>
+                    {mode === 'login' && (
+                      <button
+                        type="button"
+                        onClick={() => setHelpOpen(true)}
+                        className="text-xs font-medium text-[#0051d5] dark:text-blue-400 hover:underline"
+                      >
+                        Need help?
+                      </button>
+                    )}
                   </div>
                   <div className="relative">
                     <KeyRound className="w-4 h-4 text-[#74777f] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -250,67 +335,102 @@ export const LoginScreen: React.FC = () => {
                       id="login-password"
                       type="password"
                       required
+                      minLength={mode === 'register' ? 8 : 1}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••••••"
+                      placeholder={mode === 'register' ? 'Min 8 chars, letter + number' : '••••••••••••'}
                       className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#c4c6cf] dark:border-slate-700 bg-[#f8f9ff] dark:bg-slate-800 text-sm text-[#0b1c30] dark:text-slate-100 placeholder:text-[#74777f] focus:outline-none focus:ring-2 focus:ring-[#0051d5]"
                     />
                   </div>
+                  {fieldErrors.password && (
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">{fieldErrors.password}</p>
+                  )}
                 </div>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#43474e] dark:text-slate-400">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    className="rounded border-[#c4c6cf] text-[#0051d5] focus:ring-[#0051d5]"
-                  />
-                  Remember this device
-                </label>
+                {mode === 'register' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="register-dept"
+                        className="block text-xs font-medium text-[#0b1c30] dark:text-slate-200 mb-1"
+                      >
+                        Department (optional)
+                      </label>
+                      <div className="relative">
+                        <Building2 className="w-3.5 h-3.5 text-[#74777f] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="register-dept"
+                          type="text"
+                          value={departmentLabel}
+                          onChange={(e) => setDepartmentLabel(e.target.value)}
+                          placeholder="CS · Year 3"
+                          className="w-full pl-8 pr-2.5 py-2 rounded-lg border border-[#c4c6cf] dark:border-slate-700 bg-[#f8f9ff] dark:bg-slate-800 text-xs text-[#0b1c30] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0051d5]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="register-phone"
+                        className="block text-xs font-medium text-[#0b1c30] dark:text-slate-200 mb-1"
+                      >
+                        Phone (optional)
+                      </label>
+                      <div className="relative">
+                        <Phone className="w-3.5 h-3.5 text-[#74777f] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="register-phone"
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="+1 555-0100"
+                          className="w-full pl-8 pr-2.5 py-2 rounded-lg border border-[#c4c6cf] dark:border-slate-700 bg-[#f8f9ff] dark:bg-slate-800 text-xs text-[#0b1c30] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0051d5]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {mode === 'login' && (
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#43474e] dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      className="rounded border-[#c4c6cf] text-[#0051d5] focus:ring-[#0051d5]"
+                    />
+                    Remember this device
+                  </label>
+                )}
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#00152f] dark:bg-[#0051d5] hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] text-white text-sm font-semibold transition-colors"
+                  disabled={submitting}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#00152f] dark:bg-[#0051d5] hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
                 >
-                  <LogIn className="w-4 h-4" />
-                  Sign In to CampusCare
+                  {mode === 'login' ? (
+                    <>
+                      <LogIn className="w-4 h-4" />
+                      {submitting ? 'Signing In…' : 'Sign In to CampusCare'}
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4" />
+                      {submitting ? 'Creating Account…' : 'Create Student Account'}
+                    </>
+                  )}
                 </button>
               </form>
 
-              {/* Quick Demo Account Switcher */}
-              <div className="mt-6 pt-5 border-t border-[#e5eeff] dark:border-slate-800">
-                <p className="text-xs font-medium text-[#43474e] dark:text-slate-400 mb-2.5">
-                  Quick preview accounts
-                </p>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {users
-                    .filter((u) =>
-                      ['usr-student-1', 'usr-admin-1', 'usr-staff-1'].includes(u.id)
-                    )
-                    .map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => loginAsUser(u.id)}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[#e5eeff] dark:border-slate-800 hover:bg-[#eff4ff] dark:hover:bg-slate-800 transition-colors text-left"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-7 h-7 rounded-full bg-[#e5eeff] dark:bg-slate-700 text-[#00152f] dark:text-slate-100 text-xs font-bold flex items-center justify-center shrink-0">
-                            {u.initials}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-[#0b1c30] dark:text-slate-100 truncate">
-                              {u.name}
-                            </p>
-                            <p className="text-[11px] text-[#43474e] dark:text-slate-400 capitalize truncate">
-                              {u.role} · {u.email}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#74777f] shrink-0" />
-                      </button>
-                    ))}
-                </div>
+              <div className="mt-5 pt-4 border-t border-[#e5eeff] dark:border-slate-800 text-center">
+                <button
+                  type="button"
+                  onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+                  className="text-xs font-medium text-[#0051d5] dark:text-blue-400 hover:underline"
+                >
+                  {mode === 'login'
+                    ? 'New student? Create an account'
+                    : 'Already have an account? Sign in'}
+                </button>
               </div>
             </div>
           </div>

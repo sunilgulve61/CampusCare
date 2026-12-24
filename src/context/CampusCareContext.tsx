@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { authApi } from '../api/client';
 import {
   AppView,
   CampusPhoto,
@@ -49,6 +50,7 @@ interface CreateReportInput {
 
 interface CampusCareContextValue {
   currentUser: UserAccount | null;
+  authLoading: boolean;
   users: UserAccount[];
   reports: CampusReport[];
   departments: Department[];
@@ -59,12 +61,27 @@ interface CampusCareContextValue {
   selectedReportId: string | null;
   toasts: ToastMessage[];
 
-  login: (email: string, role?: UserRole) => UserAccount;
+  login: (
+    email: string,
+    password: string,
+    role?: UserRole,
+    remember?: boolean
+  ) => Promise<UserAccount>;
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    departmentLabel?: string;
+    phone?: string;
+  }) => Promise<UserAccount>;
   loginAsUser: (userId: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   navigate: (view: AppView, reportId?: string) => void;
   toggleDarkMode: () => void;
-  updateProfile: (updates: Partial<Pick<UserAccount, 'name' | 'phone' | 'departmentLabel'>>) => void;
+  updateProfile: (
+    updates: Partial<Pick<UserAccount, 'name' | 'phone' | 'departmentLabel'>>
+  ) => Promise<UserAccount>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateNotifications: (updates: Partial<NotificationPrefs>) => void;
   updatePolicy: (policy: WorkloadPolicy) => void;
 
@@ -130,11 +147,35 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [state, setState] = useState<PersistedState>(loadInitialState);
+  const [authUser, setAuthUser] = useState<UserAccount | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [activeView, setActiveView] = useState<AppView>('dashboard');
   const [selectedReportId, setSelectedReportId] = useState<string | null>(
     SEED_REPORTS[0].id
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    authApi
+      .me()
+      .then((res) => {
+        if (!active) return;
+        setAuthUser(res.user);
+        setState((prev) => ({ ...prev, currentUserId: res.user.id }));
+      })
+      .catch(() => {
+        if (!active) return;
+        setAuthUser(null);
+        setState((prev) => ({ ...prev, currentUserId: null }));
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -165,33 +206,53 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const currentUser =
-    state.users.find((u) => u.id === state.currentUserId) ?? null;
+  const currentUser = authUser;
 
-  const login = (email: string, role?: UserRole): UserAccount => {
-    const normalized = email.trim().toLowerCase();
-    let matched = state.users.find((u) => u.email.toLowerCase() === normalized);
-    if (!matched && role) {
-      matched = state.users.find((u) => u.role === role);
-    }
-    if (!matched) {
-      matched = state.users[0];
-    }
-    setState((prev) => ({ ...prev, currentUserId: matched!.id }));
+  const login = async (
+    email: string,
+    password: string,
+    role?: UserRole,
+    remember = false
+  ): Promise<UserAccount> => {
+    const res = await authApi.login({ email, password, role, remember });
+    setAuthUser(res.user);
+    setState((prev) => ({ ...prev, currentUserId: res.user.id }));
     setActiveView('dashboard');
-    notify(`Signed in as ${matched.name} (${matched.role})`, 'info');
-    return matched;
+    notify(`Signed in as ${res.user.name} (${res.user.role})`, 'info');
+    return res.user;
+  };
+
+  const register = async (input: {
+    name: string;
+    email: string;
+    password: string;
+    departmentLabel?: string;
+    phone?: string;
+  }): Promise<UserAccount> => {
+    const res = await authApi.register(input);
+    setAuthUser(res.user);
+    setState((prev) => ({ ...prev, currentUserId: res.user.id }));
+    setActiveView('dashboard');
+    notify(`Welcome to CampusCare, ${res.user.name}!`, 'success');
+    return res.user;
   };
 
   const loginAsUser = (userId: string) => {
     const user = state.users.find((u) => u.id === userId);
     if (!user) return;
-    setState((prev) => ({ ...prev, currentUserId: user.id }));
-    setActiveView('dashboard');
-    notify(`Switched to ${user.name} (${user.role})`, 'info');
+    notify(
+      `Quick role switching requires signing in as ${user.email}.`,
+      'info'
+    );
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // Clear local session state even if network request fails
+    }
+    setAuthUser(null);
     setState((prev) => ({ ...prev, currentUserId: null }));
     setActiveView('dashboard');
   };
@@ -206,29 +267,25 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     setState((prev) => ({ ...prev, darkMode: !prev.darkMode }));
   };
 
-  const updateProfile = (
+  const updateProfile = async (
     updates: Partial<Pick<UserAccount, 'name' | 'phone' | 'departmentLabel'>>
-  ) => {
-    if (!currentUser) return;
-    setState((prev) => ({
-      ...prev,
-      users: prev.users.map((u) =>
-        u.id === currentUser.id
-          ? {
-              ...u,
-              ...updates,
-              initials: (updates.name ?? u.name)
-                .split(/\s+/)
-                .filter(Boolean)
-                .map((p) => p[0])
-                .join('')
-                .slice(0, 2)
-                .toUpperCase(),
-            }
-          : u
-      ),
-    }));
+  ): Promise<UserAccount> => {
+    const res = await authApi.updateProfile(updates);
+    setAuthUser(res.user);
     notify('Profile details updated.');
+    return res.user;
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<void> => {
+    const res = await authApi.changePassword({ currentPassword, newPassword });
+    notify(
+      res.revokedSessions > 0
+        ? `Password updated. Signed out ${res.revokedSessions} other session(s).`
+        : 'Password updated successfully.'
+    );
   };
 
   const updateNotifications = (updates: Partial<NotificationPrefs>) => {
@@ -546,6 +603,7 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     <CampusCareContext.Provider
       value={{
         currentUser,
+        authLoading,
         users: state.users,
         reports: state.reports,
         departments: state.departments,
@@ -556,11 +614,13 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
         selectedReportId,
         toasts,
         login,
+        register,
         loginAsUser,
         logout,
         navigate,
         toggleDarkMode,
         updateProfile,
+        changePassword,
         updateNotifications,
         updatePolicy,
         createReport,

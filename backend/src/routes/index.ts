@@ -2,6 +2,13 @@ import { Router, type Express } from 'express';
 import type { Logger } from '../common/logger.js';
 import type { AppConfig } from '../config/env.js';
 import type { DatabaseManager } from '../database/connection.js';
+import { createAuthMiddleware } from '../middleware/auth.js';
+import { createAuthRouter } from '../modules/auth/auth.routes.js';
+import { AuthService } from '../modules/auth/auth.service.js';
+import { SessionsRepository } from '../modules/auth/sessions.repository.js';
+import { UsersRepository } from '../modules/users/users.repository.js';
+import { createUsersRouter } from '../modules/users/users.routes.js';
+import { UsersService } from '../modules/users/users.service.js';
 import { createHealthRouter } from './health.routes.js';
 
 export interface RouteDependencies {
@@ -20,6 +27,18 @@ export function registerRoutes(app: Express, deps: RouteDependencies): void {
   const apiRouter = Router();
 
   apiRouter.use('/health', createHealthRouter(deps));
+
+  if (deps.database.isConnected()) {
+    const db = deps.database.getConnection();
+    const usersRepo = new UsersRepository(db);
+    const sessionsRepo = new SessionsRepository(db);
+    const authService = new AuthService(usersRepo, sessionsRepo, deps.config, deps.logger);
+    const usersService = new UsersService(usersRepo, sessionsRepo, deps.logger);
+    const authMiddleware = createAuthMiddleware(authService, deps.config);
+
+    apiRouter.use('/auth', createAuthRouter({ authService, authMiddleware, config: deps.config }));
+    apiRouter.use('/users', createUsersRouter({ usersService, authMiddleware }));
+  }
 
   app.use(deps.config.apiPrefix, apiRouter);
 }

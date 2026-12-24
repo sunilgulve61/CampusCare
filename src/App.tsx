@@ -17,7 +17,20 @@ import { HelpDeskView } from './components/HelpDeskView';
 import { ToastStack } from './components/ToastStack';
 
 const CampusCareApp: React.FC = () => {
-  const { currentUser, activeView } = useCampusCare();
+  const { currentUser, authLoading, activeView } = useCampusCare();
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8f9ff] dark:bg-slate-950 text-[#00152f] dark:text-slate-100">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#0051d5] border-t-transparent animate-spin" />
+          <p className="text-sm font-medium text-[#43474e] dark:text-slate-400">
+            Verifying session…
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!currentUser) {
     return (

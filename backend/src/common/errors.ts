@@ -33,12 +33,54 @@ export class BadRequestError extends AppError {
   }
 }
 
+export class ValidationError extends AppError {
+  constructor(message = 'Validation failed', fields?: Record<string, string>) {
+    super(400, message, {
+      code: 'VALIDATION_ERROR',
+      ...(fields !== undefined ? { details: { fields } } : {}),
+    });
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Authentication required', code = 'UNAUTHORIZED') {
+    super(401, message, { code });
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = 'You do not have permission to perform this action', code = 'FORBIDDEN') {
+    super(403, message, { code });
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(message = 'Resource not found', details?: unknown) {
     super(404, message, {
       code: 'NOT_FOUND',
       ...(details !== undefined ? { details } : {}),
     });
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message = 'Resource conflict', code = 'CONFLICT', details?: unknown) {
+    super(409, message, {
+      code,
+      ...(details !== undefined ? { details } : {}),
+    });
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  public readonly retryAfterSeconds: number;
+
+  constructor(message = 'Too many requests, please try again later', retryAfterSeconds = 60) {
+    super(429, message, {
+      code: 'TOO_MANY_REQUESTS',
+      details: { retryAfterSeconds },
+    });
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 

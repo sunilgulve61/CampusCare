@@ -3,7 +3,7 @@
 ## Current State
 
 - Backend foundation status: Complete and verified
-- Current implementation phase: Foundation complete — ready for module-by-module implementation
+- Current implementation phase: Module 1 (Auth, Sessions & Users) complete and verified
 - Selected backend stack: Node.js (`>=22.5.0`, verified on `v26.15.1`), TypeScript (`^7.0.2`), Express (`^4.21.2`), `dotenv` (`^17.2.3`), built-in `node:sqlite` (`DatabaseSync`), `tsx` (`^4.21.0`), built-in `node:test`
 
 ## Completed
@@ -16,6 +16,13 @@
 - Routing foundation (`src/routes/index.ts`) under `/api/v1` with `GET /api/v1/health` and `GET /api/v1/health/ready`
 - Testable app factory (`src/app.ts`) separated from process startup & graceful shutdown (`src/server.ts`)
 - Foundation test suite (`tests/foundation/env.test.ts`, `tests/foundation/database.test.ts`, `tests/foundation/app.test.ts`) — 15/15 passing
+- **Module 1 (Auth, Sessions & Users):**
+  - SQL migration `001_create_auth_users.sql` (`users` & `sessions` tables) and idempotent `npm run db:seed` CLI
+  - `src/modules/auth/` (scrypt password hashing, SHA-256 session tokens, HttpOnly cookie + Bearer auth, validation, service, routes)
+  - `src/modules/users/` (repository, RBAC-enforced service, admin routes)
+  - `src/middleware/auth.ts`, `src/middleware/rate-limit.ts`, `src/middleware/security-headers.ts`
+  - Frontend integration: `src/api/client.ts`, Vite `/api` proxy, real auth flows in `CampusCareContext.tsx`, `LoginScreen.tsx`, `UserSettings.tsx`, and session bootstrap loader in `App.tsx`
+  - Module 1 integration tests (`tests/modules/auth-users.test.ts`) — 20/20 total backend tests passing
 - Verified `npm run typecheck`, `npm run build`, `npm test`, `npm run db:status`, `npm run db:migrate`, live `node dist/server.js` health/readiness/404 responses, and root frontend `npm run lint`
 
 ## In Progress
@@ -45,8 +52,7 @@
 
 ## Next Actions
 
-- Begin individual module implementation when explicitly requested
-- Recommended first module based on PRD/architecture: Authentication & Users (student / staff / admin roles), followed by Departments, Problem Reports, Assignments, and Status History
+- Begin Module 2 (Departments or Problem Reports) when explicitly requested
 
 ## Important Files
 

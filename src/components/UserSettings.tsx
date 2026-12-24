@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import { ApiError } from '../api/client';
 import { useCampusCare } from '../context/CampusCareContext';
 
 export const UserSettings: React.FC = () => {
@@ -9,9 +10,9 @@ export const UserSettings: React.FC = () => {
     toggleDarkMode,
     notifications,
     updateProfile,
+    changePassword,
     updateNotifications,
     resetDemoData,
-    notify,
   } = useCampusCare();
 
   const [name, setName] = useState(currentUser?.name ?? '');
@@ -19,43 +20,68 @@ export const UserSettings: React.FC = () => {
     currentUser?.departmentLabel ?? ''
   );
   const [phone, setPhone] = useState(currentUser?.phone ?? '');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwError, setPwError] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
 
   if (!currentUser) return null;
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    updateProfile({
-      name: name.trim(),
-      departmentLabel: departmentLabel.trim(),
-      phone: phone.trim(),
-    });
+    setProfileError('');
+    if (!name.trim()) {
+      setProfileError('Full name is required.');
+      return;
+    }
+    setProfileSaving(true);
+    try {
+      await updateProfile({
+        name: name.trim(),
+        departmentLabel: departmentLabel.trim(),
+        phone: phone.trim(),
+      });
+    } catch (err) {
+      setProfileError(
+        err instanceof ApiError ? err.message : 'Failed to update profile.'
+      );
+    } finally {
+      setProfileSaving(false);
+    }
   };
 
-  const handlePasswordUpdate = (e: React.FormEvent) => {
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setPwError('');
     if (!currentPassword || !newPassword) {
       setPwError('Please fill out all password fields.');
       return;
     }
-    if (newPassword.length < 6) {
-      setPwError('New password must be at least 6 characters.');
+    if (newPassword.length < 8) {
+      setPwError('New password must be at least 8 characters long.');
       return;
     }
     if (newPassword !== confirmPassword) {
       setPwError('New passwords do not match.');
       return;
     }
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    notify('Password updated for this demo session.');
+    setPwSaving(true);
+    try {
+      await changePassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setPwError(
+        err instanceof ApiError ? err.message : 'Failed to update password.'
+      );
+    } finally {
+      setPwSaving(false);
+    }
   };
 
   return (
@@ -145,12 +171,14 @@ export const UserSettings: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex justify-end pt-2">
+        <div className="flex items-center justify-between gap-4 pt-2">
+          <div className="text-xs text-red-700 dark:text-red-400">{profileError}</div>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[#00152f] dark:bg-[#0051d5] hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] text-white text-sm font-medium transition-colors"
+            disabled={profileSaving}
+            className="px-4 py-2 rounded-lg bg-[#00152f] dark:bg-[#0051d5] hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] disabled:opacity-60 text-white text-sm font-medium transition-colors"
           >
-            Save Changes
+            {profileSaving ? 'Saving…' : 'Save Changes'}
           </button>
         </div>
       </form>
@@ -304,9 +332,10 @@ export const UserSettings: React.FC = () => {
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[#00152f] dark:bg-[#0051d5] hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] text-white text-sm font-medium transition-colors"
+            disabled={pwSaving}
+            className="px-4 py-2 rounded-lg bg-[#00152f] dark:bg-[#0051d5] hover:bg-[#0f2a4a] dark:hover:bg-[#0044b3] disabled:opacity-60 text-white text-sm font-medium transition-colors"
           >
-            Update Password
+            {pwSaving ? 'Updating…' : 'Update Password'}
           </button>
         </div>
       </form>

@@ -5,6 +5,7 @@ import type { DatabaseManager } from './database/connection.js';
 import { createCorsMiddleware } from './middleware/cors.js';
 import { createErrorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { createRequestLogger } from './middleware/request-logger.js';
+import { securityHeaders } from './middleware/security-headers.js';
 import { registerRoutes } from './routes/index.js';
 
 export interface CreateAppOptions {
@@ -26,6 +27,7 @@ export function createApp(options: CreateAppOptions): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(createCorsMiddleware(config.corsOrigins));
   app.use(express.json({ limit: '1mb' }));
   app.use(createRequestLogger(logger));

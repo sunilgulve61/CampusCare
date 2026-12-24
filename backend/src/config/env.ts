@@ -18,6 +18,11 @@ export interface AppConfig {
   readonly databasePath: string;
   readonly migrationsDir: string;
   readonly serviceName: string;
+  readonly sessionCookieName: string;
+  readonly sessionTtlHours: number;
+  readonly sessionRememberDays: number;
+  readonly authRateLimitMax: number;
+  readonly authRateLimitWindowMinutes: number;
 }
 
 export class ConfigError extends Error {
@@ -70,6 +75,24 @@ function parseCorsOrigins(raw: string): string[] | null {
     return null;
   }
   return origins;
+}
+
+function parsePositiveInt(
+  raw: string | undefined,
+  fallback: number,
+  name: string,
+  max: number,
+  issues: string[],
+): number {
+  if (raw === undefined) {
+    return fallback;
+  }
+  const value = Number(raw.trim());
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    issues.push(`${name} must be an integer between 1 and ${max} (received "${raw}")`);
+    return fallback;
+  }
+  return value;
 }
 
 export function resolveDatabasePath(rawPath: string, baseDir: string = BACKEND_ROOT): string {
@@ -168,6 +191,42 @@ export function loadConfig(env?: NodeJS.ProcessEnv): AppConfig {
         : path.resolve(BACKEND_ROOT, rawMigrationsDir.trim())
       : DEFAULT_MIGRATIONS_DIR;
 
+  const rawCookieName = (source.SESSION_COOKIE_NAME ?? 'cc_session').trim();
+  if (!/^[a-zA-Z0-9_-]+$/.test(rawCookieName)) {
+    issues.push(
+      `SESSION_COOKIE_NAME must contain only letters, numbers, "_" or "-" (received "${rawCookieName}")`,
+    );
+  }
+
+  const sessionTtlHours = parsePositiveInt(
+    source.SESSION_TTL_HOURS,
+    24,
+    'SESSION_TTL_HOURS',
+    24 * 90,
+    issues,
+  );
+  const sessionRememberDays = parsePositiveInt(
+    source.SESSION_REMEMBER_DAYS,
+    14,
+    'SESSION_REMEMBER_DAYS',
+    180,
+    issues,
+  );
+  const authRateLimitMax = parsePositiveInt(
+    source.AUTH_RATE_LIMIT_MAX,
+    10,
+    'AUTH_RATE_LIMIT_MAX',
+    1000,
+    issues,
+  );
+  const authRateLimitWindowMinutes = parsePositiveInt(
+    source.AUTH_RATE_LIMIT_WINDOW_MINUTES,
+    15,
+    'AUTH_RATE_LIMIT_WINDOW_MINUTES',
+    1440,
+    issues,
+  );
+
   if (issues.length > 0) {
     throw new ConfigError(issues);
   }
@@ -182,6 +241,11 @@ export function loadConfig(env?: NodeJS.ProcessEnv): AppConfig {
     databasePath,
     migrationsDir,
     serviceName: 'campuscare-backend',
+    sessionCookieName: rawCookieName,
+    sessionTtlHours,
+    sessionRememberDays,
+    authRateLimitMax,
+    authRateLimitWindowMinutes,
   });
 }
 
