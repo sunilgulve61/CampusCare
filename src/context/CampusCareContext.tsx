@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authApi, departmentsApi } from '../api/client';
+import { authApi, departmentsApi, reportsApi } from '../api/client';
 import {
   AppView,
   CampusPhoto,
@@ -201,17 +201,23 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (!authUser) return;
     let active = true;
-    Promise.all([departmentsApi.list(), departmentsApi.getPolicy()])
-      .then(([deptRes, policyRes]) => {
+    Promise.all([departmentsApi.list(), departmentsApi.getPolicy(), reportsApi.list()])
+      .then(([deptRes, policyRes, reportRes]) => {
         if (!active) return;
         setState((prev) => ({
           ...prev,
           departments: deptRes.items,
           policy: policyRes.policy,
+          reports: reportRes.items,
         }));
+        if (reportRes.items[0]) {
+          setSelectedReportId((prev) =>
+            reportRes.items.some((r) => r.id === prev) ? prev : reportRes.items[0].id
+          );
+        }
       })
       .catch(() => {
-        // Keep current state if departments endpoint is temporarily unreachable
+        // Keep current state if endpoints are temporarily unreachable
       });
     return () => {
       active = false;
@@ -331,8 +337,8 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     const now = new Date().toISOString();
     const numericId = 8950 + state.reports.length + Math.floor(Math.random() * 40);
     const trackingNumber = `#CC-2026-${numericId}`;
-    const newReport: CampusReport = {
-      id: `rpt-${Date.now()}`,
+    const optimistic: CampusReport = {
+      id: `rpt-tmp-${Date.now()}`,
       trackingNumber,
       title: input.title.trim(),
       category: input.category,
@@ -361,12 +367,26 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
       ],
       comments: [],
     };
-    setState((prev) => ({
-      ...prev,
-      reports: [newReport, ...prev.reports],
-    }));
-    notify(`Report ${trackingNumber} submitted successfully.`);
-    return newReport;
+    setState((prev) => ({ ...prev, reports: [optimistic, ...prev.reports] }));
+    setSelectedReportId(optimistic.id);
+    reportsApi
+      .create(input)
+      .then((res) => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === optimistic.id ? res.report : r)),
+        }));
+        setSelectedReportId((prev) => (prev === optimistic.id ? res.report.id : prev));
+        notify(`Report ${res.report.trackingNumber} submitted successfully.`);
+      })
+      .catch(() => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.filter((r) => r.id !== optimistic.id),
+        }));
+        notify('Failed to submit report to server.', 'warning');
+      });
+    return optimistic;
   };
 
   const assignReport = (
@@ -374,43 +394,18 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     departmentId: string,
     staffId?: string
   ) => {
-    const dept = state.departments.find((d) => d.id === departmentId);
-    const staff = staffId
-      ? state.users.find((u) => u.id === staffId)
-      : state.users.find((u) => u.role === 'staff' && u.departmentId === departmentId);
-    const actor = currentUser ?? state.users.find((u) => u.role === 'admin')!;
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) => {
-        if (r.id !== reportId) return r;
-        const nextStatus: ReportStatus =
-          r.status === 'Pending' ? 'Assigned' : r.status;
-        const targetLabel = dept
-          ? `${dept.name}${staff ? ` (${staff.name})` : ''}`
-          : staff?.name ?? 'Department';
-        return {
-          ...r,
-          assignedDepartmentId: departmentId,
-          assignedStaffId: staff?.id,
-          status: nextStatus,
-          progress: r.progress === 0 ? 15 : r.progress,
-          updatedAt: now,
-          history: [
-            ...r.history,
-            {
-              id: `h-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-              status: nextStatus,
-              timestamp: now,
-              actorName: actor.name,
-              actorRole: actor.role,
-              note: `Assigned to ${targetLabel}.`,
-            },
-          ],
-        };
-      }),
-    }));
-    notify(`Assigned to ${dept?.name ?? 'department'}${staff ? ` · ${staff.name}` : ''}.`);
+    reportsApi
+      .assign(reportId, departmentId, staffId)
+      .then((res) => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === reportId ? res.report : r)),
+        }));
+        notify('Report assigned successfully.');
+      })
+      .catch(() => {
+        notify('Failed to assign report.', 'warning');
+      });
   };
 
   const bulkAssignReports = (
@@ -418,69 +413,35 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     departmentId: string,
     staffId?: string
   ) => {
-    const dept = state.departments.find((d) => d.id === departmentId);
-    const staff = staffId
-      ? state.users.find((u) => u.id === staffId)
-      : state.users.find((u) => u.role === 'staff' && u.departmentId === departmentId);
-    const actor = currentUser ?? state.users.find((u) => u.role === 'admin')!;
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) => {
-        if (!reportIds.includes(r.id)) return r;
-        const nextStatus: ReportStatus =
-          r.status === 'Pending' ? 'Assigned' : r.status;
-        return {
-          ...r,
-          assignedDepartmentId: departmentId,
-          assignedStaffId: staff?.id,
-          status: nextStatus,
-          progress: r.progress === 0 ? 15 : r.progress,
-          updatedAt: now,
-          history: [
-            ...r.history,
-            {
-              id: `h-${Date.now()}-${r.id}`,
-              status: nextStatus,
-              timestamp: now,
-              actorName: actor.name,
-              actorRole: actor.role,
-              note: `Bulk assigned to ${dept?.name ?? 'department'}${staff ? ` (${staff.name})` : ''}.`,
-            },
-          ],
-        };
-      }),
-    }));
-    notify(`Assigned ${reportIds.length} report(s) to ${dept?.name ?? 'department'}.`);
+    reportsApi
+      .bulkAssign(reportIds, departmentId, staffId)
+      .then((res) => {
+        const updatedMap = new Map(res.items.map((r) => [r.id, r]));
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => updatedMap.get(r.id) ?? r),
+        }));
+        notify(`Assigned ${res.items.length} report(s).`);
+      })
+      .catch(() => {
+        notify('Failed to bulk assign reports.', 'warning');
+      });
   };
 
   const bulkCloseReports = (reportIds: string[]) => {
-    const actor = currentUser ?? state.users.find((u) => u.role === 'admin')!;
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) => {
-        if (!reportIds.includes(r.id) || r.status === 'Closed') return r;
-        return {
-          ...r,
-          status: 'Closed',
-          progress: 100,
-          updatedAt: now,
-          history: [
-            ...r.history,
-            {
-              id: `h-${Date.now()}-${r.id}`,
-              status: 'Closed',
-              timestamp: now,
-              actorName: actor.name,
-              actorRole: actor.role,
-              note: 'Verified and officially closed (history preserved).',
-            },
-          ],
-        };
-      }),
-    }));
-    notify(`Closed ${reportIds.length} report(s). Records remain archived in history.`);
+    reportsApi
+      .bulkClose(reportIds)
+      .then((res) => {
+        const updatedMap = new Map(res.items.map((r) => [r.id, r]));
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => updatedMap.get(r.id) ?? r),
+        }));
+        notify(`Closed ${res.items.length} report(s). Records remain archived in history.`);
+      })
+      .catch(() => {
+        notify('Failed to close selected reports.', 'warning');
+      });
   };
 
   const updateReportStatus = (
@@ -489,42 +450,18 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     note: string,
     progress?: number
   ) => {
-    const actor = currentUser ?? state.users[0];
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) => {
-        if (r.id !== reportId) return r;
-        const computedProgress =
-          progress !== undefined
-            ? progress
-            : status === 'Pending'
-              ? 0
-              : status === 'Assigned'
-                ? Math.max(15, r.progress)
-                : status === 'In Progress'
-                  ? Math.max(40, r.progress === 100 ? 60 : r.progress)
-                  : 100;
-        return {
-          ...r,
-          status,
-          progress: computedProgress,
-          updatedAt: now,
-          history: [
-            ...r.history,
-            {
-              id: `h-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-              status,
-              timestamp: now,
-              actorName: actor.name,
-              actorRole: actor.role,
-              note: note.trim() || `Status updated to ${status}.`,
-            },
-          ],
-        };
-      }),
-    }));
-    notify(`Report status updated to ${status}.`);
+    reportsApi
+      .updateStatus(reportId, status, note, progress)
+      .then((res) => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === reportId ? res.report : r)),
+        }));
+        notify(`Report status updated to ${status}.`);
+      })
+      .catch(() => {
+        notify('Failed to update report status.', 'warning');
+      });
   };
 
   const addReportComment = (
@@ -532,55 +469,51 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     message: string,
     attachmentName?: string
   ) => {
-    const actor = currentUser ?? state.users[0];
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) => {
-        if (r.id !== reportId) return r;
-        return {
-          ...r,
-          updatedAt: now,
-          comments: [
-            ...r.comments,
-            {
-              id: `c-${Date.now()}`,
-              authorName: actor.name,
-              authorInitials: actor.initials,
-              authorRole: actor.role,
-              timestamp: now,
-              message: message.trim(),
-              attachmentName,
-            },
-          ],
-        };
-      }),
-    }));
-    notify('Update posted to report thread.');
+    reportsApi
+      .addComment(reportId, message, attachmentName)
+      .then((res) => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === reportId ? res.report : r)),
+        }));
+        notify('Update posted to report thread.');
+      })
+      .catch(() => {
+        notify('Failed to post comment.', 'warning');
+      });
   };
 
   const addReportPhoto = (reportId: string, photo: CampusPhoto) => {
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) =>
-        r.id === reportId
-          ? { ...r, photos: [...r.photos, photo], updatedAt: now }
-          : r
-      ),
-    }));
-    notify('Photo attached to report.');
+    reportsApi
+      .addPhoto(reportId, photo)
+      .then((res) => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === reportId ? res.report : r)),
+        }));
+        notify('Photo attached to report.');
+      })
+      .catch(() => {
+        notify('Failed to attach photo.', 'warning');
+      });
   };
 
   const removeReportPhoto = (reportId: string, photoId: string) => {
-    setState((prev) => ({
-      ...prev,
-      reports: prev.reports.map((r) =>
-        r.id === reportId
-          ? { ...r, photos: r.photos.filter((p) => p.id !== photoId) }
-          : r
-      ),
-    }));
+    reportsApi
+      .removePhoto(reportId, photoId)
+      .then(() => {
+        setState((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) =>
+            r.id === reportId
+              ? { ...r, photos: r.photos.filter((p) => p.id !== photoId) }
+              : r
+          ),
+        }));
+      })
+      .catch(() => {
+        notify('Failed to remove photo.', 'warning');
+      });
   };
 
   const addDepartment = async (

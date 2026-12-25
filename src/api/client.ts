@@ -1,4 +1,4 @@
-import { Department, ReportCategory, UserAccount, UserRole, WorkloadPolicy } from '../types/campuscare';
+import { CampusPhoto, CampusReport, Department, ReportCategory, ReportPriority, ReportStatus, UserAccount, UserRole, WorkloadPolicy } from '../types/campuscare';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api/v1';
 
@@ -185,5 +185,80 @@ export const departmentsApi = {
       method: 'PATCH',
       body: JSON.stringify(policy),
     });
+  },
+};
+
+export const reportsApi = {
+  list() {
+    return apiRequest<{ items: CampusReport[] }>('/reports');
+  },
+
+  create(input: {
+    category: ReportCategory;
+    priority: ReportPriority;
+    title: string;
+    location: string;
+    buildingZone: string;
+    description: string;
+    photos: CampusPhoto[];
+  }) {
+    return apiRequest<{ report: CampusReport }>('/reports', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  assign(reportId: string, departmentId: string, staffId?: string) {
+    return apiRequest<{ report: CampusReport }>(`/reports/${reportId}/assign`, {
+      method: 'PATCH',
+      body: JSON.stringify({ departmentId, ...(staffId ? { staffId } : {}) }),
+    });
+  },
+
+  bulkAssign(reportIds: string[], departmentId: string, staffId?: string) {
+    return apiRequest<{ items: CampusReport[] }>('/reports/bulk-assign', {
+      method: 'POST',
+      body: JSON.stringify({ reportIds, departmentId, ...(staffId ? { staffId } : {}) }),
+    });
+  },
+
+  bulkClose(reportIds: string[]) {
+    return apiRequest<{ items: CampusReport[] }>('/reports/bulk-close', {
+      method: 'POST',
+      body: JSON.stringify({ reportIds }),
+    });
+  },
+
+  updateStatus(reportId: string, status: ReportStatus, note: string, progress?: number) {
+    return apiRequest<{ report: CampusReport }>(`/reports/${reportId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, note, ...(progress !== undefined ? { progress } : {}) }),
+    });
+  },
+
+  addComment(reportId: string, message: string, attachmentName?: string) {
+    return apiRequest<{ report: CampusReport }>(`/reports/${reportId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ message, ...(attachmentName ? { attachmentName } : {}) }),
+    });
+  },
+
+  addPhoto(reportId: string, photo: CampusPhoto) {
+    return apiRequest<{ report: CampusReport }>(`/reports/${reportId}/photos`, {
+      method: 'POST',
+      body: JSON.stringify({
+        id: photo.id,
+        name: photo.name,
+        dataUrl: photo.dataUrl,
+        stage: photo.stage,
+      }),
+    });
+  },
+
+  removePhoto(reportId: string, photoId: string) {
+    return apiRequest<{ removed: boolean; photoId: string }>(
+      `/reports/${reportId}/photos/${photoId}`,
+      { method: 'DELETE' }
+    );
   },
 };
