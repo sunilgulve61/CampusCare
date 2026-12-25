@@ -9,6 +9,9 @@ import { SessionsRepository } from '../modules/auth/sessions.repository.js';
 import { UsersRepository } from '../modules/users/users.repository.js';
 import { createUsersRouter } from '../modules/users/users.routes.js';
 import { UsersService } from '../modules/users/users.service.js';
+import { DepartmentsRepository } from '../modules/departments/departments.repository.js';
+import { createDepartmentsRouter } from '../modules/departments/departments.routes.js';
+import { DepartmentsService } from '../modules/departments/departments.service.js';
 import { createHealthRouter } from './health.routes.js';
 
 export interface RouteDependencies {
@@ -35,9 +38,15 @@ export function registerRoutes(app: Express, deps: RouteDependencies): void {
     const authService = new AuthService(usersRepo, sessionsRepo, deps.config, deps.logger);
     const usersService = new UsersService(usersRepo, sessionsRepo, deps.logger);
     const authMiddleware = createAuthMiddleware(authService, deps.config);
+    const departmentsRepo = new DepartmentsRepository(db);
+    const departmentsService = new DepartmentsService(departmentsRepo, deps.logger);
 
     apiRouter.use('/auth', createAuthRouter({ authService, authMiddleware, config: deps.config }));
     apiRouter.use('/users', createUsersRouter({ usersService, authMiddleware }));
+    apiRouter.use(
+      '/departments',
+      createDepartmentsRouter({ departmentsService, authMiddleware }),
+    );
   }
 
   app.use(deps.config.apiPrefix, apiRouter);

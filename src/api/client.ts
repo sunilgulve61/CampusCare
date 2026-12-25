@@ -1,4 +1,4 @@
-import { UserAccount, UserRole } from '../types/campuscare';
+import { Department, ReportCategory, UserAccount, UserRole, WorkloadPolicy } from '../types/campuscare';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api/v1';
 
@@ -128,5 +128,62 @@ export const authApi = {
         body: JSON.stringify(input),
       }
     );
+  },
+};
+
+export const departmentsApi = {
+  list() {
+    return apiRequest<{ items: Department[] }>('/departments');
+  },
+
+  create(input: {
+    name: string;
+    shortName: string;
+    leadName: string;
+    extension: string;
+    dispatchEmail: string;
+    staffCount: number;
+    workloadThreshold: number;
+    categories: ReportCategory[];
+  }) {
+    return apiRequest<{ department: Department }>('/departments', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  update(
+    id: string,
+    updates: Partial<{
+      name: string;
+      shortName: string;
+      leadName: string;
+      extension: string;
+      dispatchEmail: string;
+      staffCount: number;
+      workloadThreshold: number;
+      categories: ReportCategory[];
+      isActive: boolean;
+    }>
+  ) {
+    return apiRequest<{ department: Department }>(`/departments/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+  },
+
+  roster(id: string) {
+    return apiRequest<{ items: UserAccount[] }>(`/departments/${id}/roster`);
+  },
+
+  getPolicy() {
+    return apiRequest<{ policy: WorkloadPolicy }>('/departments/policy');
+  },
+
+  updatePolicy(policy: WorkloadPolicy) {
+    return apiRequest<{ policy: WorkloadPolicy }>('/departments/policy', {
+      method: 'PATCH',
+      body: JSON.stringify(policy),
+    });
   },
 };

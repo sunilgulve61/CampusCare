@@ -7,18 +7,19 @@ import {
   Mail,
   X,
 } from 'lucide-react';
+import { ApiError, departmentsApi } from '../api/client';
 import { useCampusCare } from '../context/CampusCareContext';
-import { Department, ReportCategory } from '../types/campuscare';
+import { Department, ReportCategory, UserAccount } from '../types/campuscare';
 
 export const DepartmentManagement: React.FC = () => {
   const {
     departments,
     reports,
-    users,
     policy,
     updatePolicy,
     addDepartment,
     updateDepartmentLimits,
+    notify,
   } = useCampusCare();
 
   const [filterMode, setFilterMode] = useState<'all' | 'high'>('all');
@@ -37,6 +38,25 @@ export const DepartmentManagement: React.FC = () => {
   const [editStaffCount, setEditStaffCount] = useState(6);
 
   const [rosterDept, setRosterDept] = useState<Department | null>(null);
+  const [rosterMembers, setRosterMembers] = useState<UserAccount[]>([]);
+  const [rosterLoading, setRosterLoading] = useState(false);
+
+  const openRoster = async (dept: Department) => {
+    setRosterDept(dept);
+    setRosterMembers([]);
+    setRosterLoading(true);
+    try {
+      const res = await departmentsApi.roster(dept.id);
+      setRosterMembers(res.items);
+    } catch (err) {
+      notify(
+        err instanceof ApiError ? err.message : 'Failed to load department roster.',
+        'warning'
+      );
+    } finally {
+      setRosterLoading(false);
+    }
+  };
 
   const totalPersonnel = departments.reduce((sum, d) => sum + d.staffCount, 0);
   const openEscalations = reports.filter(
@@ -54,26 +74,33 @@ export const DepartmentManagement: React.FC = () => {
     return active >= 2;
   });
 
-  const handleAddDept = (e: React.FormEvent) => {
+  const handleAddDept = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newLead.trim()) return;
-    addDepartment({
-      name: newName.trim(),
-      shortName: newName.trim().split(' ')[0],
-      leadName: newLead.trim(),
-      extension: newExt.trim() || '4420',
-      dispatchEmail:
-        newEmail.trim() || `${newName.trim().toLowerCase().replace(/\s+/g, '-')}@campus.edu`,
-      staffCount: Math.max(1, newStaffCount),
-      workloadThreshold: ceiling,
-      categories: ['Carpentry'] as ReportCategory[],
-    });
-    setNewName('');
-    setNewLead('');
-    setNewEmail('');
-    setNewExt('');
-    setNewStaffCount(6);
-    setAddOpen(false);
+    try {
+      await addDepartment({
+        name: newName.trim(),
+        shortName: newName.trim().split(' ')[0],
+        leadName: newLead.trim(),
+        extension: newExt.trim() || '4420',
+        dispatchEmail:
+          newEmail.trim() || `${newName.trim().toLowerCase().replace(/\s+/g, '-')}@campus.edu`,
+        staffCount: Math.max(1, newStaffCount),
+        workloadThreshold: ceiling,
+        categories: ['Carpentry'] as ReportCategory[],
+      });
+      setNewName('');
+      setNewLead('');
+      setNewEmail('');
+      setNewExt('');
+      setNewStaffCount(6);
+      setAddOpen(false);
+    } catch (err) {
+      notify(
+        err instanceof ApiError ? err.message : 'Failed to create department.',
+        'warning'
+      );
+    }
   };
 
   return (
@@ -220,7 +247,7 @@ export const DepartmentManagement: React.FC = () => {
                   <div className="flex items-center justify-end gap-4 pt-3 border-t border-[#e5eeff] dark:border-slate-800">
                     <button
                       type="button"
-                      onClick={() => setRosterDept(dept)}
+                      onClick={() => openRoster(dept)}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0051d5] dark:text-blue-400 hover:underline"
                     >
                       <Users className="w-3.5 h-3.5" />
@@ -289,12 +316,19 @@ export const DepartmentManagement: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() =>
-                updatePolicy({
-                  defaultTicketCeiling: ceiling,
-                  autoEscalationRule: escalationRule,
-                })
-              }
+              onClick={async () => {
+                try {
+                  await updatePolicy({
+                    defaultTicketCeiling: ceiling,
+                    autoEscalationRule: escalationRule,
+                  });
+                } catch (err) {
+                  notify(
+                    err instanceof ApiError ? err.message : 'Failed to save policy.',
+                    'warning'
+                  );
+                }
+              }}
               className="w-full py-2.5 rounded-lg bg-[#0051d5] hover:bg-[#0044b3] text-white text-sm font-semibold transition-colors"
             >
               Save Global Rules
@@ -461,9 +495,16 @@ export const DepartmentManagement: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    updateDepartmentLimits(editingDept.id, editThreshold, editStaffCount);
-                    setEditingDept(null);
+                  onClick={async () => {
+                    try {
+                      await updateDepartmentLimits(editingDept.id, editThreshold, editStaffCount);
+                      setEditingDept(null);
+                    } catch (err) {
+                      notify(
+                        err instanceof ApiError ? err.message : 'Failed to update department limits.',
+                        'warning'
+                      );
+                    }
                   }}
                   className="px-4 py-2 rounded-lg bg-[#0051d5] text-white text-sm font-medium hover:bg-[#0044b3]"
                 >
@@ -486,9 +527,13 @@ export const DepartmentManagement: React.FC = () => {
               </button>
             </div>
             <div className="p-5 space-y-3">
-              {users
-                .filter((u) => u.role === 'staff' && u.departmentId === rosterDept.id)
-                .map((member) => (
+              {rosterLoading && (
+                <p className="text-sm text-[#43474e] dark:text-slate-400 text-center py-4">
+                  Loading roster…
+                </p>
+              )}
+              {!rosterLoading &&
+                rosterMembers.map((member) => (
                   <div
                     key={member.id}
                     className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[#f8f9ff] dark:bg-slate-800 border border-[#e5eeff] dark:border-slate-700"
@@ -510,8 +555,7 @@ export const DepartmentManagement: React.FC = () => {
                     </span>
                   </div>
                 ))}
-              {users.filter((u) => u.role === 'staff' && u.departmentId === rosterDept.id)
-                .length === 0 && (
+              {!rosterLoading && rosterMembers.length === 0 && (
                 <p className="text-sm text-[#43474e] dark:text-slate-400 text-center py-4">
                   Department lead: {rosterDept.leadName} ({rosterDept.dispatchEmail})
                 </p>

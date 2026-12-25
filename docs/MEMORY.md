@@ -3,7 +3,7 @@
 ## Current State
 
 - Backend foundation status: Complete and verified
-- Current implementation phase: Module 1 (Auth, Sessions & Users) complete and verified
+- Current implementation phase: Module 2 (Departments & Workload Policy) complete and verified
 - Selected backend stack: Node.js (`>=22.5.0`, verified on `v26.15.1`), TypeScript (`^7.0.2`), Express (`^4.21.2`), `dotenv` (`^17.2.3`), built-in `node:sqlite` (`DatabaseSync`), `tsx` (`^4.21.0`), built-in `node:test`
 
 ## Completed

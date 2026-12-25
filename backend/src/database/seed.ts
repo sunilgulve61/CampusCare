@@ -1,6 +1,8 @@
 import { createLogger } from '../common/logger.js';
 import { loadConfig } from '../config/env.js';
 import { hashPassword } from '../modules/auth/password.js';
+import { DepartmentsRepository } from '../modules/departments/departments.repository.js';
+import type { ReportCategory } from '../modules/departments/departments.types.js';
 import { UsersRepository } from '../modules/users/users.repository.js';
 import { computeInitials, type UserRole } from '../modules/users/users.types.js';
 import { DatabaseManager } from './connection.js';
@@ -115,6 +117,92 @@ const DEV_ACCOUNTS: readonly SeedAccount[] = [
   },
 ];
 
+const DEV_DEPARTMENTS: readonly {
+  id: string;
+  name: string;
+  shortName: string;
+  leadName: string;
+  extension: string;
+  dispatchEmail: string;
+  staffCount: number;
+  workloadThreshold: number;
+  avgResolveHours: number;
+  categories: ReportCategory[];
+}[] = [
+  {
+    id: 'dept-elec',
+    name: 'Electrical Services',
+    shortName: 'Electrical',
+    leadName: 'Marcus Reynolds',
+    extension: '4401',
+    dispatchEmail: 'electrical-desk@campus.edu',
+    staffCount: 8,
+    workloadThreshold: 10,
+    avgResolveHours: 12.5,
+    categories: ['Electrical'],
+  },
+  {
+    id: 'dept-plumb',
+    name: 'Plumbing & Infrastructure',
+    shortName: 'Plumbing',
+    leadName: 'Sarah Jenkins',
+    extension: '4402',
+    dispatchEmail: 'plumbing-desk@campus.edu',
+    staffCount: 6,
+    workloadThreshold: 12,
+    avgResolveHours: 18.2,
+    categories: ['Plumbing', 'Sanitation'],
+  },
+  {
+    id: 'dept-hvac',
+    name: 'HVAC & Climate Control',
+    shortName: 'HVAC',
+    leadName: 'Robert Chen',
+    extension: '4403',
+    dispatchEmail: 'hvac-desk@campus.edu',
+    staffCount: 10,
+    workloadThreshold: 12,
+    avgResolveHours: 24.1,
+    categories: ['HVAC'],
+  },
+  {
+    id: 'dept-fac',
+    name: 'General Facilities',
+    shortName: 'Facilities',
+    leadName: 'Elena Rostova',
+    extension: '4404',
+    dispatchEmail: 'facilities@campus.edu',
+    staffCount: 12,
+    workloadThreshold: 10,
+    avgResolveHours: 14.8,
+    categories: ['Carpentry', 'Furniture', 'Sanitation'],
+  },
+  {
+    id: 'dept-it',
+    name: 'IT & Network Infrastructure',
+    shortName: 'IT & Network',
+    leadName: 'Arthur Pendelton',
+    extension: '4405',
+    dispatchEmail: 'it-support@campus.edu',
+    staffCount: 6,
+    workloadThreshold: 8,
+    avgResolveHours: 8.2,
+    categories: ['IT & Network'],
+  },
+  {
+    id: 'dept-sec',
+    name: 'Campus Security & Safety',
+    shortName: 'Security',
+    leadName: 'David Miller',
+    extension: '4410',
+    dispatchEmail: 'security-desk@campus.edu',
+    staffCount: 6,
+    workloadThreshold: 8,
+    avgResolveHours: 4.5,
+    categories: ['Security & Safety'],
+  },
+];
+
 async function runSeed(): Promise<void> {
   const config = loadConfig();
   const logger = createLogger({ level: config.logLevel, nodeEnv: config.nodeEnv });
@@ -124,6 +212,7 @@ async function runSeed(): Promise<void> {
     const db = dbManager.connect();
     runMigrations(db, config.migrationsDir, logger);
     const usersRepo = new UsersRepository(db);
+    const departmentsRepo = new DepartmentsRepository(db);
     const now = new Date().toISOString();
 
     if (config.nodeEnv === 'production') {
@@ -185,13 +274,25 @@ async function runSeed(): Promise<void> {
       created += 1;
     }
 
+    let deptCreated = 0;
+    let deptSkipped = 0;
+    for (const dept of DEV_DEPARTMENTS) {
+      if (departmentsRepo.findById(dept.id) || departmentsRepo.findByName(dept.name)) {
+        deptSkipped += 1;
+        continue;
+      }
+      departmentsRepo.create({ ...dept, now });
+      deptCreated += 1;
+    }
+    departmentsRepo.getPolicy();
+
     console.log(
       JSON.stringify(
         {
           command: 'seed',
           database: dbManager.targetLabel,
-          created,
-          skipped,
+          users: { created, skipped },
+          departments: { created: deptCreated, skipped: deptSkipped },
         },
         null,
         2,

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authApi } from '../api/client';
+import { authApi, departmentsApi } from '../api/client';
 import {
   AppView,
   CampusPhoto,
@@ -83,7 +83,7 @@ interface CampusCareContextValue {
   ) => Promise<UserAccount>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateNotifications: (updates: Partial<NotificationPrefs>) => void;
-  updatePolicy: (policy: WorkloadPolicy) => void;
+  updatePolicy: (policy: WorkloadPolicy) => Promise<void>;
 
   createReport: (input: CreateReportInput) => CampusReport;
   assignReport: (reportId: string, departmentId: string, staffId?: string) => void;
@@ -99,8 +99,12 @@ interface CampusCareContextValue {
   addReportPhoto: (reportId: string, photo: CampusPhoto) => void;
   removeReportPhoto: (reportId: string, photoId: string) => void;
 
-  addDepartment: (dept: Omit<Department, 'id' | 'avgResolveHours'>) => void;
-  updateDepartmentLimits: (deptId: string, workloadThreshold: number, staffCount: number) => void;
+  addDepartment: (dept: Omit<Department, 'id' | 'avgResolveHours'>) => Promise<Department>;
+  updateDepartmentLimits: (
+    deptId: string,
+    workloadThreshold: number,
+    staffCount: number
+  ) => Promise<Department>;
   resetDemoData: () => void;
   notify: (text: string, tone?: ToastMessage['tone']) => void;
   dismissToast: (id: string) => void;
@@ -193,6 +197,26 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
       root.classList.remove('dark');
     }
   }, [state.darkMode]);
+
+  useEffect(() => {
+    if (!authUser) return;
+    let active = true;
+    Promise.all([departmentsApi.list(), departmentsApi.getPolicy()])
+      .then(([deptRes, policyRes]) => {
+        if (!active) return;
+        setState((prev) => ({
+          ...prev,
+          departments: deptRes.items,
+          policy: policyRes.policy,
+        }));
+      })
+      .catch(() => {
+        // Keep current state if departments endpoint is temporarily unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, [authUser]);
 
   const notify = (text: string, tone: ToastMessage['tone'] = 'success') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -296,8 +320,9 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     notify('Notification preferences saved.');
   };
 
-  const updatePolicy = (policy: WorkloadPolicy) => {
-    setState((prev) => ({ ...prev, policy }));
+  const updatePolicy = async (policy: WorkloadPolicy) => {
+    const res = await departmentsApi.updatePolicy(policy);
+    setState((prev) => ({ ...prev, policy: res.policy }));
     notify('Global workload policy updated.');
   };
 
@@ -558,31 +583,35 @@ export const CampusCareProvider: React.FC<{ children: React.ReactNode }> = ({
     }));
   };
 
-  const addDepartment = (dept: Omit<Department, 'id' | 'avgResolveHours'>) => {
-    const newDept: Department = {
-      ...dept,
-      id: `dept-${Date.now()}`,
-      avgResolveHours: 12.0,
-    };
+  const addDepartment = async (
+    dept: Omit<Department, 'id' | 'avgResolveHours'>
+  ): Promise<Department> => {
+    const res = await departmentsApi.create(dept);
     setState((prev) => ({
       ...prev,
-      departments: [...prev.departments, newDept],
+      departments: [...prev.departments, res.department],
     }));
-    notify(`Department "${dept.name}" created.`);
+    notify(`Department "${res.department.name}" created.`);
+    return res.department;
   };
 
-  const updateDepartmentLimits = (
+  const updateDepartmentLimits = async (
     deptId: string,
     workloadThreshold: number,
     staffCount: number
-  ) => {
+  ): Promise<Department> => {
+    const res = await departmentsApi.update(deptId, {
+      workloadThreshold,
+      staffCount,
+    });
     setState((prev) => ({
       ...prev,
       departments: prev.departments.map((d) =>
-        d.id === deptId ? { ...d, workloadThreshold, staffCount } : d
+        d.id === deptId ? res.department : d
       ),
     }));
     notify('Department capacity limits updated.');
+    return res.department;
   };
 
   const resetDemoData = () => {
